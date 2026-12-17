@@ -1,4 +1,4 @@
-//! DS Para EQ 3 的 DSP：八个固定中心频率的 peaking biquad 串起来，再加输出增益、干湿与 Dyn。
+//! DS Parametric EQ 的 DSP：八个固定中心频率的 peaking biquad 串起来，再加输出增益、干湿与 Dyn。
 //!
 //! 八个频段的中心频率在 [`CENTERS`] 里定死（63 Hz 到 8 kHz，一个倍频程一格），界面上画节点也用这一张表；
 //! 每段的增益是独立参数（0.1 dB 一格，±18 dB），Q 由 `q` 参数统一给八段（0.30..8.00）。信号流：左右

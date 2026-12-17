@@ -1045,6 +1045,7 @@ impl HoneydewApp {
             | Overlay::WhatsNew
             | Overlay::Versions
             | Overlay::Licence(_)
+            | Overlay::UpdateFound
             | Overlay::SectionSettings { .. } => true,
         });
         // The audio editor's op waiting to be saved (`app/audio_edit.rs`) follows its clip, or goes with it.

@@ -4,10 +4,8 @@
 //! （DS TAPE ECHO + 当前磁头与毫秒数），左边一大块 TAPE LOOP 井（四只磁头的分段按钮、每只头的
 //! 毫秒读数、按 Time / Feedback 画出的回声串、真实的输出电平条），右边 OUTPUT 井（L / R 电平条、
 //! -48..+6 dB 刻度、PEAK 与当前磁头）；中间一条 ECHO TIME / HEAD / DRY SIGNAL 横条；底下一排
-//! 十个小旋钮，按原版分成 INPUT · TIME · INTENS · | ECHO · SAT. | BASS · TREBLE | WOBBLE · TONE ·
 //! WIDTH 四组，组间有细竖线。DSP 的走带结构见 [`dsp::TapeEcho`]，参数见 [`SETTINGS`]。
 //!
-//! 原版顶部还有预设下拉框，`ds-kit` 的预设只能画在卡片里，这里为版式让位，没有放预设按钮。
 
 mod dsp;
 
@@ -17,7 +15,6 @@ use ds_kit::{Control, Kind, Levels, Mark, Meters, Setting, SmallFx, Sound, Spec,
 use nih_plug::prelude::*;
 use os_ui::{Canvas, Color, Font, Rect};
 
-/// 参数下标：顺序固定（保存状态按顺序读），也和原版面板从左到右的旋钮顺序一致。
 const INPUT: usize = 0;
 const TIME: usize = 1;
 const FEEDBACK: usize = 2;
@@ -36,8 +33,6 @@ const N: usize = 12;
 
 /// 十二个设置：顺序同 [`INPUT`]..[`DRY`]。
 ///
-/// 前六个是原来的 time / feedback / wow / saturate / tone / mix，id 原样保留；显示名按原版改成
-/// TIME / INTENS / WOBBLE / SAT. / TONE / ECHO。后面补上原版最显眼的 INPUT、BASS、TREBLE、
 /// WIDTH，以及磁头选择与 DRY SIGNAL 开关。
 const SETTINGS: [Setting; N] = [
     Setting { id: "input", name: "Input", range: (-12, 12), start: 0, magnet: Some(0) },
@@ -103,7 +98,6 @@ const CONTROLS: [Control; N] = [
     Control::Segments { id: "dry", x0: DRY_X0, x1: DRY_X1, y: DRY_Y, names: DRY_NAMES },
 ];
 
-/// 旋钮名字（caption 留空时框架会画数值，所以控件上的 caption 是一个空格）。名字比原版缩写
 /// 一档，40 px 一列才放得下。
 const LABELS: [(f32, f32, &'static str); 10] = [
     (KNOB_X[0], 161.0, "INPUT"),
@@ -125,7 +119,6 @@ const PULSES: usize = 24;
 const JITTER: [f32; 8] = [-0.55, 0.9, -0.25, 0.7, -0.9, 0.35, 0.6, -0.4];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：深炭灰面板 + 薄荷绿强调色（照原版 HNL Tape Echo）
 
 /// 面板底色：深炭灰的竖向渐变。
 const PANEL_TOP: Color = Color::rgb(0x262C2E);
@@ -151,7 +144,6 @@ const TINY: Font = Font::new(6);
 const VALUE: Font = Font::new(8).bold();
 const FOOT: Font = Font::new(7).bold();
 
-/// 没有工厂预设：原版顶部的预设下拉框不在 `ds-kit` 的卡片模型里，这里为版式让位。
 const PRESETS: &[(&str, &[i32])] = &[];
 
 pub const SPEC: &Spec = &Spec {
@@ -166,7 +158,6 @@ pub const SPEC: &Spec = &Spec {
     blank: None,
     locate: None,
     size: SIZE,
-    // 卡片全部由 `backdrop` 自绘（原版的描边圆角卡片带炭灰底，`plug_panel` 的 #333 太亮），
     // 所以这里不登记卡片；顶部也没有预设按钮。
     cards: &[],
     controls: &CONTROLS,
@@ -314,7 +305,6 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
     Box::new(s)
 }
 
-/// 一张原版那样的卡片：炭灰底、1 px 稍亮的描边、半径 6。
 fn card(c: &mut Canvas, r: Rect) {
     c.fill_rrect(r, 6.0, CARD_BG);
     c.stroke_rrect(r.inset(0.5), 6.0, 1.0, CARD_LINE);
@@ -322,7 +312,6 @@ fn card(c: &mut Canvas, r: Rect) {
 
 /// `Spec::backdrop`：面板渐变、顶部型号带、四张卡片、旋钮组的细竖线、页脚横线。
 ///
-/// 卡片不交给 `plug_panel`：原版的卡片是带绿灰调的炭灰（#1B2022），`plug_panel` 的 #333 会亮一档。
 fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
     // 顶部型号带：亮一档的横条，下缘一条薄荷细线收边。
@@ -336,7 +325,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     card(c, STRIP_CARD);
     card(c, KNOB_CARD);
 
-    // 旋钮之间的分组竖线：INTENS.|ECHO、SAT.|BASS、TREBLE|WOBBLE 三处，和原版一样。
     for x in [168.0, 248.0, 328.0] {
         c.fill_rect(Rect::new(x, 171.0, 1.0, 62.0), CARD_LINE);
     }
@@ -435,13 +423,11 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     c.text(TINY, 16.0, 32.0, DIM, "TAPE LOOP");
     c.text_right(TINY, HEAD_X1, 33.0, DIM, "CLICK A HEAD TO SWITCH IT");
 
-    // 磁头上面一条细走带线，选中的磁头再压一个小三角，和原版一样。
     c.fill_rect(Rect::new(HEAD_X0, 40.0, HEAD_X1 - HEAD_X0, 1.0), ACCENT.with_alpha(45));
     let cell = (HEAD_X1 - HEAD_X0) / 4.0;
     let hx = HEAD_X0 + cell * (head as f32 + 0.5);
     c.fill_polygon(&[(hx - 2.5, 40.0), (hx + 2.5, 40.0), (hx, HEAD_Y)], ACCENT);
 
-    // 每只头的毫秒读数：Time = 125 ms 时正好是 125 / 250 / 375，和原版一致。
     for i in 0..4 {
         let cx = HEAD_X0 + cell * (i as f32 + 0.5);
         let label = if i == 0 { "REC".to_string() } else { format!("{} ms", time * i) };
@@ -504,9 +490,9 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let fw = c.text_width(FOOT, "DS");
     c.text(FOOT, 16.0 + fw + 4.0, 245.0, DIM, "STUDIO");
     let tail = if dry && mix > 0 {
-        format!("TAPE ECHO · v0.5.6 · MIX {mix}%")
+        format!("TAPE ECHO · v1.0.0 · MIX {mix}%")
     } else {
-        "TAPE ECHO · v0.5.6 · DRY".to_string()
+        "TAPE ECHO · v1.0.0 · DRY".to_string()
     };
     c.text_right(TINY, 404.0, 247.0, DIM, &tail);
 }
@@ -621,7 +607,6 @@ mod tests {
         assert_eq!(parse(HEAD, "HEAD 9"), None);
     }
 
-    /// 磁头倍数和 DSP 一致，默认的 HEAD 2 读数就是原版的 250 ms。
     #[test]
     fn head_multipliers_match_the_panel_readout() {
         assert_eq!(dsp::head_mult(0), 1.0);

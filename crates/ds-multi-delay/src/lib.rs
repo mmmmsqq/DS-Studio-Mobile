@@ -225,7 +225,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
         let x = 210.0 + (i as f32 - 1.0) * 104.0 * spread;
         let bar = Rect::new((x - 12.0).round(), base - h, 24.0, h);
         c.fill_rrect(bar, 3.0, cols[i]);
-        // 顶上一条更亮的细线，像截图里竖条的亮头。
         c.fill_rrect(Rect::new(bar.x + 2.0, bar.y + 1.0, bar.w - 4.0, 2.0), 1.0, TAP_TOP.with_alpha(190));
     }
 

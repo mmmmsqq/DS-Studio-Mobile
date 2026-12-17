@@ -1,4 +1,4 @@
-//! DS Sub Focus：DS Studio Mobile 的低频聚焦器——把超低频收成单声道、加一点饱和，高频原样保留立体声。
+//! DS Bass Focus：DS Studio Mobile 的低频聚焦器——把超低频收成单声道、加一点饱和，高频原样保留立体声。
 //!
 //! 外壳照 `ds-kit` 的 [`Spec`] / [`SmallFx`]（和 ds-gate / ds-bass-boost 一样）：DSP 在 [`dsp`]，
 //! 参数、保存状态、编辑器都交给框架。四个参数顺序固定，保存状态也按这个顺序读：
@@ -97,9 +97,9 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Sub Focus",
-    word: "SUB FOCUS",
-    about: "DS Studio's sub focus",
+    name: "DS Bass Focus",
+    word: "BASS FOCUS",
+    about: "DS Studio's bass focus",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -269,7 +269,7 @@ fn high_band(c: &mut Canvas, p: Rect, split: f32) {
 /// 旋钮的名字由 [`LABELS`] 画在旋钮上方，数值由框架用强调色画在旋钮下面。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     // 标题带上的两行字（标题带本身的底在 backdrop 里画）。
-    c.text(TITLE, 20.0, 5.0, ACCENT, "DS SUB FOCUS");
+    c.text(TITLE, 20.0, 5.0, ACCENT, "DS BASS FOCUS");
     c.text(SUB, 20.0, 24.0, DIM, "LOW END MONO");
 
     let freq = v.get(FREQ).copied().unwrap_or(60).clamp(FREQ_MIN, FREQ_MAX);
@@ -302,7 +302,7 @@ pub struct DsSubFocusKind;
 impl Kind for DsSubFocusKind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-sub-focus";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's sub focus";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's bass focus";
     const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Stereo];
     const VST3_CLASS_ID: [u8; 16] = *b"DSStudioSubFocus";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[Vst3SubCategory::Fx, Vst3SubCategory::Stereo];
@@ -387,7 +387,7 @@ mod tests {
                     assert!(top >= WELL.bottom(), "{id} 压到井上了（井到 {} 为止）", WELL.bottom());
                     assert!(bottom + 12.0 <= 256.0, "{id} 的数值会掉出面板：{bottom}");
                 }
-                _ => panic!("DS Sub Focus 的控件只该有旋钮"),
+                _ => panic!("DS Bass Focus 的控件只该有旋钮"),
             }
         }
         // 旋钮名字也在面板里，而且在井和旋钮的命中区之间。

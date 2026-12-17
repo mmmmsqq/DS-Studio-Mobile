@@ -2,7 +2,9 @@
 
 **DS Studio Mobile** 是一个面向 Android 的自由开源音乐工作站：在手机上完成编曲、录音、混音，并使用内置乐器、效果器和插件。
 
-[下载 APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk) · [获取源代码](https://github.com/mmmmsqq/DS-Studio-Mobile) · [第三方声明](THIRD_PARTY_NOTICES.md) · [商标声明](TRADEMARKS.md)
+[下载 APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v1.0.0-beta/DSStudio-1.0.0-beta.apk) · [获取源代码](https://github.com/mmmmsqq/DS-Studio-Mobile) · [第三方声明](THIRD_PARTY_NOTICES.md) · [商标声明](TRADEMARKS.md)
+
+> **当前版本是 1.0.0 的测试版（beta）**：功能和接口仍可能变化，欢迎在仓库 issue 中反馈问题。
 
 > 本项目的整体许可证是 **GNU GPL v3.0**。你可以使用、研究、修改、再分发它，也可以收费分发；
 > 再分发时需按 GPL 提供对应源代码并保留许可证和署名。详见[许可证](#许可证)。
@@ -22,12 +24,12 @@
 
 | 项目 | 内容 |
 |---|---|
-| 最新版本 | 0.5.6 |
+| 最新版本 | 1.0.0-beta（测试版） |
 | 发布日期 | 2026-12-18 |
-| 安装包 | [DS Studio Mobile APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk) |
+| 安装包 | [DS Studio Mobile APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v1.0.0-beta/DSStudio-1.0.0-beta.apk) |
 | 文件大小 | 约 828 MiB |
-| 系统要求 | Android 8.0（API 26）或更高，arm64-v8a |
-| SHA-256 | 见 [SHA256SUMS.txt](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/SHA256SUMS.txt) |
+| 系统要求 | Android 8.0（API 26）或更高，arm64-v8a / armeabi-v7a |
+| SHA-256 | 见 [SHA256SUMS.txt](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v1.0.0-beta/SHA256SUMS.txt) |
 
 APK 使用发布签名，不是 Google Play 版本。可以从浏览器下载安装；首次安装需要在系统里允许“安装未知应用”。
 
@@ -36,8 +38,8 @@ APK 使用发布签名，不是 Google Play 版本。可以从浏览器下载安
 按 GNU GPL v3.0 的要求，对应源代码与安装包一同提供：
 
 - 源代码仓库：https://github.com/mmmmsqq/DS-Studio-Mobile
-- 本版本标签：v0.5.6
-- 源代码压缩包：https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6-source.tar.gz
+- 本版本标签：v1.0.0-beta
+- 源代码压缩包：https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v1.0.0-beta/DSStudio-1.0.0-beta-source.tar.gz
 
 源代码包括本项目的修改、构建脚本和第三方组件的对应源码或获取方式。使用的上游项目：
 

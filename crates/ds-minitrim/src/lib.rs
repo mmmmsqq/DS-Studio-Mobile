@@ -188,7 +188,6 @@ impl Sound for MiniTrimSound {
 
     fn process(&mut self, left: &mut [f32], right: &mut [f32]) {
         let v = self.v;
-        // C++ 的 `pb()` 是“参数值 >= 0.5”，这里照搬。
         self.dsp.process(
             left,
             right,

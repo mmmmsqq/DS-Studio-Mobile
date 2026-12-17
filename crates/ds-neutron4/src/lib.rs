@@ -1,4 +1,3 @@
-//! DS Neutron 4：照 EPSM「Neutron 4」截图重绘的通道条，面板 840×520。
 //!
 //! 页面：深色面板 + 橙色强调。顶部 Neutron 字标 + Stereo Out 框 + 预设框 + 小图标 + TONE / PUNCH / DISTORT / WIDTH
 //! 四个宏旋钮；一排 EQ / Compressor / Transient / Exciter / Gate 页签（带各自图标，EQ 为当前页）；左边大 EQ 图
@@ -7,10 +6,8 @@
 //!
 //! 页面为了在 840×520 里放下全部参数，把各模块的旋钮放在 EQ 图下方的一条 10 列模块条上：Compressor 6 个、
 //! Transient 2 个、Exciter 2 个 + 类型（Tube / Tape / Warm）、Gate 4 个、HP / LP / Mix 一组；8 段增益直接是 EQ 图上
-//! 那 8 个可拖动节点（竖拖改增益，整列都是命中区）；Q 旋钮在 EQ 图右下角。页签是照截图画的（当前页 EQ），
 //! 所有模块的参数都在这一页上。
 //!
-//! EQ 图底部那行读数默认是截图里的「Band 4: 1000 Hz / 1.00 / +0.0 dB / Bell」：所有段都是 0 dB 时选 Band 4；
 //! 调过增益后，读数和实心节点跟着 |增益| 最大的段走（框架没有「点了哪个节点」的回调，用这个当当前段；Q 是全局的）。
 //!
 //! 参数共 32 个（[`ds_kit::MAX`] 的上限），前 13 个保持 146 版旧顺序与旧 id：
@@ -98,16 +95,15 @@ const BAND_PARAMS: [usize; 8] = [EQL, EQ2, EQ3, EQM, EQ5, EQ6, EQ7, EQH];
 /// 8 个节点在 EQ 图上的横坐标（与 `graph_x(BAND_FREQS)` 一致，固定不动；band 1 / 8 的频率也是固定的）。
 const BAND_X: [f32; 8] = [104.0, 189.0, 267.5, 364.9, 449.9, 514.1, 568.7, 595.3];
 
-/// 8 个节点的颜色（照截图：红橙 / 青绿 / 黄绿 / 粉 / 铜橙 / 蓝 / 紫 / 黄）。
 const NODE_COLORS: [Color; 8] = [
-    Color::rgb(0xD85A4A),
-    Color::rgb(0x58C8B8),
-    Color::rgb(0xB0D868),
-    Color::rgb(0xF070B0),
-    Color::rgb(0xD89058),
-    Color::rgb(0x60B0D8),
-    Color::rgb(0xB088E0),
-    Color::rgb(0xE0C860),
+    Color::rgb(0xBB3321),
+    Color::rgb(0x33AB9A),
+    Color::rgb(0x709B23),
+    Color::rgb(0x940A4F),
+    Color::rgb(0xAC5E22),
+    Color::rgb(0x2279A4),
+    Color::rgb(0x471B7B),
+    Color::rgb(0xA48A1A),
 ];
 
 /// 32 个设置：前 13 个是老版本的 id / 顺序 / 起始值（hp、lp、eql、eqm、eqh、thresh、ratio、attack、release、
@@ -160,7 +156,6 @@ const DEFAULT_VALUES: [i32; N_PARAMS] = [
 ];
 
 /// 预设名带“(reset all)”是为了把框架的预设按钮撑宽到快占满整个预设框（点框的大部分地方都能复位）；
-/// 框里显示的名字仍是截图里的 `<Default>`。
 const PRESET_NAME: &str = "<Default> (reset all)";
 const PRESETS: &[(&str, &[i32])] = &[(PRESET_NAME, &DEFAULT_VALUES)];
 
@@ -175,10 +170,10 @@ const SIZE: (u32, u32) = (840, 520);
 const HEADER_H: f32 = 44.0;
 
 /// 左边的主面板（EQ 图 + 各模块旋钮），x 6..646、y 75..476。
-const MAIN: Rect = Rect::new(6.0, 75.0, 640.0, 401.0);
+const MAIN: Rect = Rect::new(194.0, 75.0, 640.0, 401.0);
 
 /// 右边的 Limiter 窄条，x 652..834、y 46..472。
-const LIM: Rect = Rect::new(652.0, 46.0, 182.0, 426.0);
+const LIM: Rect = Rect::new(6.0, 46.0, 182.0, 426.0);
 
 /// EQ 图区域（x 104..622、y 100..300），纵轴 +18..-18 dB。
 const GRAPH: Rect = Rect::new(104.0, 100.0, 518.0, 200.0);
@@ -268,37 +263,36 @@ const CONTROLS: [Control; 42] = [
 // ---------------------------------------------------------------------------------------------------------------
 // 配色
 
-const APP_BG: Color = Color::rgb(0x0B0C10);
-const HEADER_BG: Color = Color::rgb(0x2D313D);
-const TABS_BG: Color = Color::rgb(0x282C37);
-const TAB_FILL: Color = Color::rgb(0x2D313D);
-const TAB_ON: Color = Color::rgb(0x353944);
-const TAB_LINE: Color = Color::rgb(0x3A3F4B);
-const PANEL_BG: Color = Color::rgb(0x0B0C10);
-const PANEL_LINE: Color = Color::rgb(0x1D2028);
-const LIM_BG: Color = Color::rgb(0x242832);
-const LIM_LINE: Color = Color::rgb(0x3A3F4B);
-const LIM_FIELD: Color = Color::rgb(0x1A1E27);
-const ACCENT: Color = Color::rgb(0xF88818);
-const ACCENT_HI: Color = Color::rgb(0xFFB35A);
-const INK: Color = Color::rgb(0xE6E8ED);
-const VALUE_INK: Color = Color::rgb(0xDDE0E7);
-const LABEL_INK: Color = Color::rgb(0xAEB4BF);
-const DIM: Color = Color::rgb(0x8A8F9A);
-const FAINT: Color = Color::rgb(0x6F7480);
-const FIELD_BG: Color = Color::rgb(0x1B1F28);
-const FIELD_LINE: Color = Color::rgb(0x363B47);
-const GRID: Color = Color::rgb(0x25272E);
-const ZERO_LINE: Color = Color::rgb(0x3C3F47);
-const CURVE: Color = Color::rgb(0xF1F2F5);
-const METER_TRACK: Color = Color::rgb(0x10131A);
-const METER_CAP: Color = Color::rgb(0x8A8D93);
-const ICON: Color = Color::rgb(0xB9BEC8);
-const READOUT_INK: Color = Color::rgb(0xE7D6B9);
-const SEP: Color = Color::rgb(0x1E2128);
-const SOFT_WHITE: Color = Color::rgb(0xD5D8DE);
+const APP_BG: Color = Color::rgb(0xEFF0F4);
+const HEADER_BG: Color = Color::rgb(0xC1C6D3);
+const TABS_BG: Color = Color::rgb(0xC7CCD8);
+const TAB_FILL: Color = Color::rgb(0xC1C6D3);
+const TAB_ON: Color = Color::rgb(0xBABFCB);
+const TAB_LINE: Color = Color::rgb(0xB3B9C6);
+const PANEL_BG: Color = Color::rgb(0xEFF0F4);
+const PANEL_LINE: Color = Color::rgb(0xD7DAE2);
+const LIM_BG: Color = Color::rgb(0xCCD1DC);
+const LIM_LINE: Color = Color::rgb(0xB3B9C6);
+const LIM_FIELD: Color = Color::rgb(0xD7DCE6);
+const ACCENT: Color = Color::rgb(0xEE7700);
+const ACCENT_HI: Color = Color::rgb(0xA55900);
+const INK: Color = Color::rgb(0x121419);
+const VALUE_INK: Color = Color::rgb(0x181B22);
+const LABEL_INK: Color = Color::rgb(0x3F4652);
+const DIM: Color = Color::rgb(0x646A76);
+const FAINT: Color = Color::rgb(0x7E8491);
+const FIELD_BG: Color = Color::rgb(0xD6DBE5);
+const FIELD_LINE: Color = Color::rgb(0xB7BDCA);
+const GRID: Color = Color::rgb(0xD1D3DA);
+const ZERO_LINE: Color = Color::rgb(0xB8BBC3);
+const CURVE: Color = Color::rgb(0x0A0B0E);
+const METER_TRACK: Color = Color::rgb(0xE5E8EF);
+const METER_CAP: Color = Color::rgb(0x6C6F75);
+const ICON: Color = Color::rgb(0x363C47);
+const READOUT_INK: Color = Color::rgb(0x483516);
+const SEP: Color = Color::rgb(0xD7DAE1);
+const SOFT_WHITE: Color = Color::rgb(0x21242A);
 
-// 字标与字号（840 宽，按截图 1850 宽约 0.45 倍缩放；框架旋钮值用 10 号粗体，这里自绘的标签 7 号）
 const TITLE: Font = Font::new(16).bold();
 const TAB_FONT: Font = Font::new(8).bold();
 const MACRO_LABEL: Font = Font::new(7).bold();
@@ -529,9 +523,9 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 // 描述
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Neutron 4",
-    word: "NEUTRON 4",
-    about: "DS Studio's Neutron 4 channel strip",
+    name: "DS Channel 4",
+    word: "CHANNEL 4",
+    about: "DS Studio's channel strip",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -581,7 +575,6 @@ fn centered(c: &mut Canvas, f: Font, cx: f32, y: f32, col: Color, s: &str) {
 /// 在框架旋钮下面画自己的数值（白色），并盖掉框架用强调色画的同一个值。
 ///
 /// 框架的旋钮值固定画在 `cy + r + 6`、字号 10 粗体、宽 100 居中；这里用同样的字体盖住再写一遍，
-/// 让数值和截图一样是浅灰而不是橙色（旋钮弧线仍是橙色）。
 fn knob_value(c: &mut Canvas, cx: f32, cy: f32, r: f32, bg: Color, s: &str) {
     let lh = c.line_height(VALUE_FONT);
     let top = cy + r + 6.0;
@@ -643,7 +636,7 @@ fn draw_tabs(c: &mut Canvas) {
         let cy = TAB_Y + TAB_H / 2.0;
         draw_power(c, x0 + 14.0, cy, ACCENT);
         c.text_mid(TAB_FONT, x0 + 25.0, cy + 0.5, if active { ACCENT } else { SOFT_WHITE }, name);
-        draw_tab_icon(c, i, x1 - 16.0, cy, if active { ICON } else { Color::rgb(0xAEB3BD) });
+        draw_tab_icon(c, i, x1 - 16.0, cy, if active { ICON } else { Color::rgb(0x414752) });
     }
 }
 
@@ -656,9 +649,9 @@ fn chevron_button(c: &mut Canvas, r: Rect, right: bool, col: Color) {
 }
 
 fn draw_orb(c: &mut Canvas, cx: f32, cy: f32) {
-    c.fill_circle(cx, cy, 9.0, Color::rgb(0x2D4FD0));
-    c.fill_circle(cx - 2.0, cy - 2.0, 6.0, Color::rgb(0x4F75F2));
-    c.fill_circle(cx - 3.2, cy - 3.2, 3.2, Color::rgb(0x7C9BFF));
+    c.fill_circle(cx, cy, 9.0, Color::rgb(0x284DD9));
+    c.fill_circle(cx - 2.0, cy - 2.0, 6.0, Color::rgb(0x0630B7));
+    c.fill_circle(cx - 3.2, cy - 3.2, 3.2, Color::rgb(0x001F83));
     c.arc(cx, cy, 8.2, -0.65, 1.25, 1.6, ACCENT);
     c.fill_circle(cx + 5.6, cy - 7.6, 1.1, INK);
     c.fill_circle(cx - 6.8, cy + 6.2, 1.0, INK);
@@ -681,10 +674,10 @@ fn draw_header(c: &mut Canvas, v: &[i32]) {
     let dots: [(f32, f32, f32, Color); 10] = [
         (20.0, 10.5, 1.3, ACCENT),
         (13.5, 14.0, 1.5, ACCENT_HI),
-        (26.5, 13.0, 1.6, Color::rgb(0xFFC07A)),
+        (26.5, 13.0, 1.6, Color::rgb(0x854600)),
         (10.5, 19.5, 1.4, ACCENT),
-        (18.0, 19.0, 1.2, Color::rgb(0xFFD24A)),
-        (27.0, 21.0, 1.5, Color::rgb(0xFFC07A)),
+        (18.0, 19.0, 1.2, Color::rgb(0xB58800)),
+        (27.0, 21.0, 1.5, Color::rgb(0x854600)),
         (14.0, 26.0, 1.5, ACCENT_HI),
         (21.5, 27.5, 1.4, ACCENT),
         (29.5, 27.0, 1.2, ACCENT),
@@ -693,7 +686,6 @@ fn draw_header(c: &mut Canvas, v: &[i32]) {
     for (x, y, r, col) in dots {
         c.fill_circle(x, y, r, col);
     }
-    c.text(TITLE, 36.0, 6.0, INK, "Neutron");
 
     // Stereo Out 框
     let so = Rect::new(122.0, 9.0, 104.0, 24.0);
@@ -713,7 +705,6 @@ fn draw_header(c: &mut Canvas, v: &[i32]) {
     chevron_button(c, Rect::new(298.0, 9.0, 22.0, 24.0), false, DIM);
     chevron_button(c, Rect::new(470.0, 9.0, 22.0, 24.0), true, DIM);
 
-    // 预设框：按钮本身由框架画（被上面盖住），这里画截图里的框和当前预设名
     let pf = Rect::new(328.0, 9.0, 136.0, 24.0);
     c.fill_rrect(pf, 5.0, FIELD_BG);
     c.stroke_rrect(pf.inset(0.5), 5.0, 1.0, FIELD_LINE);
@@ -734,7 +725,6 @@ fn draw_header(c: &mut Canvas, v: &[i32]) {
     c.icon_stroke(&os_ui::tabler::SETTINGS, Rect::new(553.0, 15.0, 11.0, 11.0), DIM, 1.2);
     c.text_center(SMALL_B, Rect::new(568.0, 13.0, 14.0, 16.0), DIM, "?");
 
-    // 四个宏：名字在上，数值在下（数值照截图用浅灰）
     let macros: [(&str, f32, String); 4] = [
         ("TONE", 606.0, format!("{}", val(v, EXC_TONE))),
         ("PUNCH", 654.0, format!("{}", val(v, PUNCH))),
@@ -796,7 +786,6 @@ fn draw_eq_curve_grid(c: &mut Canvas) {
     }
 }
 
-/// 当前段：所有增益为 0 时是截图里的第 4 段；否则取 |增益| 最大的段（并列时仍是第 4 段优先）。
 fn selected_band(v: &[i32]) -> usize {
     let mut sel = 3usize;
     let mut best = val(v, BAND_PARAMS[3]).abs();
@@ -815,18 +804,18 @@ fn draw_eq_panel(c: &mut Canvas, v: &[i32]) {
     c.fill_rect(Rect::new(8.0, 94.0, 636.0, 218.0), PANEL_BG);
 
     // 图上方的一行：Soft Saturation / Masking / Learn / 提示
-    c.text(FIELD_TEXT, 16.0, 82.0, Color::rgb(0xC9CDD5), "Soft Saturation");
+    c.text(FIELD_TEXT, 16.0, 82.0, Color::rgb(0x2A2E36), "Soft Saturation");
     c.fill_rect(Rect::new(120.0, 80.0, 1.0, 13.0), SEP);
-    c.polyline(&[(130.0, 90.0), (133.0, 85.5), (136.0, 90.0), (139.0, 85.5), (142.0, 90.0)], 1.1, Color::rgb(0xC9CDD5));
-    c.text(FIELD_TEXT, 146.0, 82.0, Color::rgb(0xC9CDD5), "Masking");
+    c.polyline(&[(130.0, 90.0), (133.0, 85.5), (136.0, 90.0), (139.0, 85.5), (142.0, 90.0)], 1.1, Color::rgb(0x2A2E36));
+    c.text(FIELD_TEXT, 146.0, 82.0, Color::rgb(0x2A2E36), "Masking");
     let none = Rect::new(194.0, 79.0, 50.0, 14.0);
     c.fill_rrect(none, 3.0, FIELD_BG);
     c.stroke_rrect(none.inset(0.5), 3.0, 1.0, FIELD_LINE);
     c.text_center(SMALL, none.inset(4.0), INK, "None");
     c.fill_polygon(&[(none.right() - 12.0, none.cy() - 1.5), (none.right() - 6.0, none.cy() - 1.5), (none.right() - 9.0, none.cy() + 2.0)], DIM);
     c.fill_rect(Rect::new(252.0, 80.0, 1.0, 13.0), SEP);
-    c.text(FIELD_TEXT, 260.0, 82.0, Color::rgb(0xC9CDD5), "Learn");
-    c.icon_stroke(&os_ui::tabler::ROTATE_CLOCKWISE_2, Rect::new(288.0, 79.0, 13.0, 13.0), Color::rgb(0xC9CDD5), 1.2);
+    c.text(FIELD_TEXT, 260.0, 82.0, Color::rgb(0x2A2E36), "Learn");
+    c.icon_stroke(&os_ui::tabler::ROTATE_CLOCKWISE_2, Rect::new(288.0, 79.0, 13.0, 13.0), Color::rgb(0x2A2E36), 1.2);
     c.text_right(HINT_FONT, 636.0, 83.0, FAINT, "drag node - freq + gain - wheel - Q - right-click - shape");
 
     // 网格与标注
@@ -843,7 +832,6 @@ fn draw_eq_panel(c: &mut Canvas, v: &[i32]) {
     }
     c.polyline(&pts, 1.2, CURVE);
 
-    // 选中段：默认（所有增益为 0）是截图里的 Band 4；某个 band 的 |增益| 最大时，读数与实心节点跟着它走
     // （点节点无法被框架回调，所以用「增益最大的段」当当前段；Q 是全局的）。
     let sel = selected_band(v);
 
@@ -866,17 +854,15 @@ fn draw_eq_panel(c: &mut Canvas, v: &[i32]) {
         let num = (i + 1).to_string();
         let r = Rect::new(x - 5.0, y - 5.0, 10.0, 10.0);
         if i == sel {
-            // 选中的段用实心节点（照截图里实心的 4 号）
             c.fill_circle(x, y, 5.0, col);
-            c.text_center(NODE_FONT, r, Color::rgb(0x151016), &num);
+            c.text_center(NODE_FONT, r, Color::rgb(0xEEE9EF), &num);
         } else {
-            c.fill_circle(x, y, 5.0, Color::rgb(0x0E1015));
+            c.fill_circle(x, y, 5.0, Color::rgb(0xEAECF1));
             c.stroke_circle(x, y, 5.0, 1.7, col);
             c.text_center(NODE_FONT, r, col, &num);
         }
     }
 
-    // 选中段的读数（默认就是截图里的 Band 4: 1000 Hz / 1.00 / +0.0 dB / Bell）
     let q = text(EQ_Q, val(v, EQ_Q));
     let gain = format!("{:+.1} dB", val(v, BAND_PARAMS[sel]) as f32 / 10.0);
     let shape = match sel {
@@ -980,9 +966,8 @@ fn draw_meter(c: &mut Canvas, x: f32, top: f32, bot: f32, db: f32) {
     if h > 0.5 {
         c.fill_rrect(Rect::new(x - w / 2.0, y, w, h), 3.0, ACCENT);
     }
-    // 柱顶的灰色小路标（照截图）
     c.fill_rrect(Rect::new(x - 9.0, y - 5.0, 18.0, 10.0), 4.0, METER_CAP);
-    c.fill_rect(Rect::new(x - 4.0, y - 0.5, 8.0, 1.0), Color::rgb(0x3A3D44));
+    c.fill_rect(Rect::new(x - 4.0, y - 0.5, 8.0, 1.0), Color::rgb(0xBBBEC5));
 }
 
 fn draw_limiter(c: &mut Canvas, v: &[i32], levels: Levels) {
@@ -1010,7 +995,7 @@ fn draw_limiter(c: &mut Canvas, v: &[i32], levels: Levels) {
 
     // 中间的两根深色导轨和 dB 刻度（0 .. -Inf）
     for x in [724.0f32, 760.0] {
-        c.fill_rect(Rect::new(x, mtop, 2.0, mbot - mtop), Color::rgb(0x1B1E27));
+        c.fill_rect(Rect::new(x, mtop, 2.0, mbot - mtop), Color::rgb(0xD8DBE4));
     }
     for (db, s) in [(0.0f32, "0"), (-3.0, "-3"), (-6.0, "-6"), (-10.0, "-10"), (-15.0, "-15"), (-20.0, "-20"), (-30.0, "-30"), (-40.0, "-40"), (-50.0, "-50")] {
         let y = meter_y(mtop, mbot, db);
@@ -1018,7 +1003,6 @@ fn draw_limiter(c: &mut Canvas, v: &[i32], levels: Levels) {
     }
     centered(c, SMALL, 742.0, mbot - 7.0, DIM, "-Inf");
 
-    // 表底下的读数：限幅器当前的增益变化（没有限幅时 +0.0 dB，和截图一致）
     let gr = levels.band_gr[0];
     let gr_text = if gr > 0.05 { format!("-{:.1} dB", gr) } else { "+0.0 dB".to_string() };
     for x in [bin, bout] {
@@ -1031,10 +1015,10 @@ fn draw_limiter(c: &mut Canvas, v: &[i32], levels: Levels) {
     if bypass {
         c.fill_rrect(br, 13.0, ACCENT);
         c.stroke_rrect(br.inset(0.5), 13.0, 1.0, ACCENT_HI);
-        c.text_center(BTN_FONT, br, Color::rgb(0x1B1710), "Bypass");
+        c.text_center(BTN_FONT, br, Color::rgb(0xEFEBE4), "Bypass");
     } else {
-        c.fill_rrect(br, 13.0, Color::rgb(0x2E333F));
-        c.stroke_rrect(br.inset(0.5), 13.0, 1.0, Color::rgb(0x454B59));
+        c.fill_rrect(br, 13.0, Color::rgb(0xBFC5D2));
+        c.stroke_rrect(br.inset(0.5), 13.0, 1.0, Color::rgb(0xA5ACBB));
         c.text_center(BTN_FONT, br, INK, "Bypass");
     }
 
@@ -1045,7 +1029,7 @@ fn draw_limiter(c: &mut Canvas, v: &[i32], levels: Levels) {
     let pan = Rect::new(662.0, 448.0, 76.0, 22.0);
     let width = Rect::new(746.0, 448.0, 76.0, 22.0);
     for (r, s) in [(pan, text(PAN, val(v, PAN))), (width, format!("{}", val(v, WIDTH)))] {
-        c.fill_rrect(r, 3.0, Color::rgb(0x12151C));
+        c.fill_rrect(r, 3.0, Color::rgb(0xE3E6ED));
         c.stroke_rrect(r.inset(0.5), 3.0, 1.0, FIELD_LINE);
         c.text_center(FIELD_BOLD, r, INK, &s);
     }
@@ -1073,7 +1057,7 @@ pub struct DsNeutron4Kind;
 impl Kind for DsNeutron4Kind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-neutron4";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's Neutron 4 channel strip";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's channel strip";
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::AudioEffect,
         ClapFeature::Equalizer,
@@ -1220,7 +1204,6 @@ mod tests {
                 assert!(apart, "{ai} 的命中区 {a:?} 压到 {bi} 的 {b:?}");
             }
         }
-        // 8 段节点都落在图里，band 4 的节点在 1 kHz 上。
         for (i, x) in BAND_X.iter().enumerate() {
             assert!(*x >= GRAPH.x && *x <= GRAPH.right(), "band {} 的 x {x} 不在图里", i + 1);
         }
@@ -1237,7 +1220,6 @@ mod tests {
                 assert_eq!(parse(k, &t), Some(v), "{} 的 {v} 显示成 {t} 读不回来", s.id);
             }
         }
-        // 截图里的几个读数
         assert_eq!(text(EQ_Q, 100), "1.00");
         assert_eq!(text(EQM, 0), "0.0 dB");
         assert_eq!(text(LP, 12000), "12.0kHz");
@@ -1656,7 +1638,6 @@ mod tests {
         let _ = l.down(preset.r.cx(), preset.r.cy(), Btn::Left, Mods::default(), false);
         assert_eq!(l.vals.plain("eqm").round() as i32, 0, "预设没有把 eqm 复位");
 
-        // 拖一下 EQ 图里 Band 4 所在的那一列（向上拖 30 px 应加大该段增益）。
         paint(&mut l);
         let fader = l.hits.iter().find(|h| h.t.id() == "eqm").expect("没有 eqm 的推子命中区").clone();
         let _ = l.down(fader.r.cx(), fader.r.cy(), Btn::Left, Mods::default(), false);

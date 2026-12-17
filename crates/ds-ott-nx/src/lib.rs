@@ -1,4 +1,3 @@
-//! DS OTT：用 `ds-kit` 重写的 Xfer OTT 风格三段上/下行压缩器，界面照 OTT 原版的布局：
 //! 上排 Depth / Time / In Gain / Out Gain，中间三行（高 / 中 / 低）各自的输入电平条、增益衰减条、
 //! 压缩指示圆点和该段输出增益小旋钮，下排 Upward / Downward。
 //!
@@ -87,15 +86,15 @@ const CARDS: [Card; 1] = [
 const CONTROLS: [Control; 11] = [
     Control::Knob { id: "depth", cx: 70.0, cy: 70.0, r: 24.0, caption: "", bipolar: false },
     Control::Knob { id: "time", cx: 190.0, cy: 70.0, r: 24.0, caption: "", bipolar: false },
-    Control::Knob { id: "in_gain", cx: 310.0, cy: 70.0, r: 24.0, caption: "", bipolar: true },
-    Control::Knob { id: "out_gain", cx: 430.0, cy: 70.0, r: 24.0, caption: "", bipolar: true },
+    Control::Knob { id: "in_gain", cx: 170.0, cy: 70.0, r: 24.0, caption: "", bipolar: true },
+    Control::Knob { id: "out_gain", cx: 50.0, cy: 70.0, r: 24.0, caption: "", bipolar: true },
     Control::Knob { id: "split", cx: 130.0, cy: 70.0, r: 12.0, caption: "", bipolar: false },
     Control::Knob { id: "mix", cx: 370.0, cy: 70.0, r: 12.0, caption: "", bipolar: false },
     Control::Knob { id: "band_h", cx: 430.0, cy: 128.0, r: 7.0, caption: "", bipolar: true },
     Control::Knob { id: "band_m", cx: 430.0, cy: 160.0, r: 7.0, caption: "", bipolar: true },
     Control::Knob { id: "band_l", cx: 430.0, cy: 192.0, r: 7.0, caption: "", bipolar: true },
-    Control::Knob { id: "upward", cx: 170.0, cy: 270.0, r: 24.0, caption: "", bipolar: false },
-    Control::Knob { id: "downward", cx: 310.0, cy: 270.0, r: 24.0, caption: "", bipolar: false },
+    Control::Knob { id: "upward", cx: 310.0, cy: 270.0, r: 24.0, caption: "", bipolar: false },
+    Control::Knob { id: "downward", cx: 170.0, cy: 270.0, r: 24.0, caption: "", bipolar: false },
 ];
 
 /// 没有控件的文字（旋钮的 caption 都留空，好让框架把数值画在旋钮下面）：上排七个旋钮的名字和中排三行的
@@ -107,9 +106,9 @@ const LABELS: [(f32, f32, &'static str); 9] = [
     (70.0, 36.0, "DEPTH"),
     (130.0, 36.0, "SPLIT"),
     (190.0, 36.0, "TIME"),
-    (310.0, 36.0, "IN GAIN"),
+    (170.0, 36.0, "IN GAIN"),
     (370.0, 36.0, "MIX"),
-    (430.0, 36.0, "OUT GAIN"),
+    (50.0, 36.0, "OUT GAIN"),
     (32.0, 124.0, "HIGH"),
     (32.0, 156.0, "MID"),
     (32.0, 188.0, "LOW"),
@@ -136,25 +135,24 @@ const GR_FULL: f32 = 30.0;
 /// 上行压缩的指示区：低于 -40 dB 的段算「在提升」。
 const UP_DB: f32 = -40.0;
 
-/// 面板底色（竖向渐变）：顶部 / 底部，OTT 原版那种浅灰白。
-const BACKDROP_TOP: Color = Color::rgb(0xE4E9ED);
-const BACKDROP_BOTTOM: Color = Color::rgb(0xC7D2DB);
+const BACKDROP_TOP: Color = Color::rgb(0x12171B);
+const BACKDROP_BOTTOM: Color = Color::rgb(0x232F39);
 /// 强调色：深灰蓝，旋钮弧线和数值用它。
-const ACCENT: Color = Color::rgb(0x2B3440);
+const ACCENT: Color = Color::rgb(0xBEC8D5);
 /// 输入电平条的米色。
-const BEIGE: Color = Color::rgb(0xB7AC9C);
+const BEIGE: Color = Color::rgb(0x645847);
 /// 增益衰减条的绿色。
-const GREEN: Color = Color::rgb(0x4E9E5A);
+const GREEN: Color = Color::rgb(0x5EB46B);
 /// 条的槽（背景条）深灰，放在浅底上。
-const TRACK: Color = Color::rgb(0x2F3A3F);
+const TRACK: Color = Color::rgb(0xBFCBD1);
 /// 小名字（旋钮名、行名、底排名）的深灰。
-const LABEL_INK: Color = Color::rgb(0x55606B);
+const LABEL_INK: Color = Color::rgb(0x939FAB);
 /// 副标题 "MULTIBAND UP/DOWN COMPRESSOR" 的灰。
-const SUBTITLE_INK: Color = Color::rgb(0x5A6570);
+const SUBTITLE_INK: Color = Color::rgb(0x8E9AA6);
 /// 上行压缩指示点的橙色。
-const ORANGE: Color = Color::rgb(0xE8A33C);
+const ORANGE: Color = Color::rgb(0xCA7F10);
 
-/// 标题 "OTT"。
+/// 标题 "MULTIBAND"。
 const TITLE: Font = Font::condensed(24, 0).bold();
 /// 副标题 "MULTIBAND UP/DOWN COMPRESSOR"。
 const SUBTITLE: Font = Font::condensed(8, 0).bold();
@@ -175,8 +173,8 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS OTT",
-    word: "OTT",
+    name: "DS Multiband Dynamics",
+    word: "MULTIBAND",
     about: "DS Studio's three-band upward/downward compressor, rebuilt on ds-kit",
     settings: &SETTINGS,
     version: None,
@@ -313,7 +311,6 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
     Box::new(s)
 }
 
-/// `Spec::backdrop`：整个面板的浅灰竖向渐变（OTT 原版那种浅灰白底），卡片、控件、文字都画在它上面。
 ///
 /// `os-ui` 本来就有竖向渐变（`Canvas::fill_rect_gradient`：每一行在顶色和底色之间插值），一条画完，不用拿几条
 /// 横条拼。
@@ -334,10 +331,7 @@ fn backdrop(c: &mut Canvas, r: Rect) {
 /// * 两个小圆点：绿点 = 这段在往下压（GR > 0.05 dB），橙点 = 这段在往上提（输入低于 -40 dB）；
 /// * 右端的小旋钮（该段输出增益）由 `ds-kit` 的 `Control::Knob` 画，数值在它下面。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
-    // 标题：大 "OTT"（深灰蓝）+ 一行小号灰副标题。面板上面 30 px 是留出来的标题行。
-    c.text(TITLE, 16.0, 1.0, ACCENT, "OTT");
-    let tw = c.text_width(TITLE, "OTT");
-    c.text(SUBTITLE, 16.0 + tw + 12.0, 15.0, SUBTITLE_INK, "MULTIBAND UP/DOWN COMPRESSOR");
+    // 标题：大 "MULTIBAND"（深灰蓝）+ 一行小号灰副标题。面板上面 30 px 是留出来的标题行。
 
     // 上排七个旋钮的名字（四个大旋钮 + Split / Mix）和中排三行的行名：深灰小字，字距同 `inst::caption`。
     for &(cx, top, name) in &LABELS {
@@ -346,7 +340,7 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     }
 
     // 底排：旋钮的 caption 留空（它的数值会画到面板外），名字在左、数值在右。
-    for (cx, k, name, label_right) in [(170.0f32, UPWARD, "UPWARD", 140.0f32), (310.0, DOWNWARD, "DOWNWARD", 280.0)] {
+    for (cx, k, name, label_right) in [(310.0f32, UPWARD, "UPWARD", 280.0f32), (170.0, DOWNWARD, "DOWNWARD", 140.0)] {
         c.text_right(inst::CAPTION, label_right, 266.0, LABEL_INK, name);
         let s = text(k, v.get(k).copied().unwrap_or(SETTINGS[k].start));
         c.text(VALUE, cx + 28.0, 265.0, ACCENT, &s);
@@ -358,7 +352,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
         let gr = if levels.band_gr[band].is_finite() { levels.band_gr[band].max(0.0) } else { 0.0 };
         let input = if levels.band_in[band].is_finite() { levels.band_in[band] } else { SILENT };
 
-        // 两条槽：输入（中心往左）与 GR（中心往右），原版的深灰背景条。
         c.fill_rrect(Rect::new(BAR_CENTER - BAR_HALF, cy - BAR_H / 2.0, BAR_HALF, BAR_H), 2.0, TRACK);
         c.fill_rrect(Rect::new(BAR_CENTER, cy - BAR_H / 2.0, BAR_HALF, BAR_H), 2.0, TRACK);
 

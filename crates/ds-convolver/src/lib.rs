@@ -8,7 +8,6 @@
 //! CPU 的取舍写在 [`dsp`] 顶上：直接时域卷积，每条 IR 最长 1024 抽头，1024 × 2 × 48 kHz ≈ 98M 次乘加，
 //! 单核跑得动，比 FFT 分块卷积笨但短、零延迟、还能按 Length 把有效抽头截短。
 //!
-//! **外观照参考截图里的原版 Convolver 页面（Gridline port，Choongtai 版）复刻**：石板灰蓝面板 + 黄绿强调色
 //! （`#A6D05C`），从上到下是——
 //! 1. 标题带（0..26）：左边红色指示灯 + 三推子图标 + 插件名，右边预设名 + 全屏括号 + 汉堡菜单；
 //! 2. 信息带（26..50）：绿字 `Convolver` 与 `SYNTHETIC IR · GPL-3.0`、IR 四档分段按钮、`FWD / REV` 两档、
@@ -56,10 +55,8 @@ const PARAM_COUNT: usize = 15;
 /// IR 的四档名字：0 = ROOM、1 = HALL、2 = PLATE、3 = SPRING（DSP 里的顺序一样）。
 const IR_NAMES: [&str; 4] = ["ROOM", "HALL", "PLATE", "SPRING"];
 
-/// 标题带右侧显示的 IR 名字（原版那里放预设名，这里放当前 IR）。
 const IR_TITLES: [&str; 4] = ["Room", "Hall", "Plate", "Spring"];
 
-/// 井头那行 `Reverb – …` 的房间名（照原版写法）。
 const IR_SPACES: [&str; 4] = ["Small room", "Concert space", "Bright plate", "Spring tank"];
 
 /// Reverse 的两档。
@@ -152,7 +149,6 @@ const LABELS: [(f32, f32, &'static str); 13] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：石板灰蓝面板 + 黄绿强调色（照参考截图）
 
 /// 面板底色：灰蓝的竖向渐变。
 const PANEL_TOP: Color = Color::rgb(0x3C434B);
@@ -331,7 +327,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     // 标题带：亮一档的横条，下缘一条深色细线收边。
     c.fill_rect(Rect::new(0.0, 0.0, panel.w, HEAD_H), HEAD);
     c.fill_rect(Rect::new(0.0, HEAD_H - 1.0, panel.w, 1.0), HEAD_LINE);
-    // 左上角：亮一档的胶囊 + 红灯（原版的电源位）。
     c.fill_rrect(Rect::new(10.0, 4.0, 20.0, 18.0), 6.0, HEAD.mix(Color::rgb(0xFFFFFF), 0.06));
     c.fill_circle(20.0, 13.0, 4.6, LED.with_alpha(50));
     c.fill_circle(20.0, 13.0, 3.0, LED);
@@ -339,7 +334,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     sliders(c, 38.0, 7.0, INK.with_alpha(210));
     // 标题。
     c.text(F_TITLE, 60.0, 4.0, INK, "DS CONVOLVER");
-    // 右上角：全屏括号与汉堡菜单（原版有，这里只是装饰）。
     brackets(c, 350.0, 6.0, 14.0, INK.with_alpha(200));
     hamburger(c, 378.0, 9.0, INK.with_alpha(200));
 
@@ -348,7 +342,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect(Rect::new(0.0, BAND_BOT - 1.0, panel.w, 1.0), BAND_LINE);
     c.text(F_NAME, 14.0, 28.0, ACCENT, "Convolver");
     c.text(F_SUB, 14.0, 38.0, DIM, "SYNTHETIC IR · GPL-3.0");
-    // 常亮的 NORMALIZE 指示（IR 一律归一化，原版默认也是开的）。
     let chip = Rect::new(304.0, 30.0, 50.0, 14.0);
     c.fill_rrect(chip, 3.0, FIELD);
     c.stroke_rrect(chip.inset(0.5), 3.0, 1.0, Color::rgb(0x20262B));
@@ -397,7 +390,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let lowcut = g(LOWCUT, 20).clamp(20, 1000) as f32;
     let hicut = (g(HICUT, 200).clamp(10, 200) as f32) * 100.0;
 
-    // 标题带右侧：当前 IR 的名字（原版这里放预设名 `Default`）。
     c.text_right(F_NAME, 336.0, 7.0, DIM, IR_TITLES[ir]);
 
     // 井头：房间名 + 标称长度 / 抽头数（48 kHz 下的名义值）。

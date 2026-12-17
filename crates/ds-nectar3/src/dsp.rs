@@ -1,4 +1,4 @@
-//! DS Nectar 3 的 DSP：人声链。
+//! DS Vocal 3 的 DSP：人声链。
 //!
 //! 信号流：高通 → 3 段 EQ → COMP 1 → COMP 2（并联）→ 去齿 → 门限 → 饱和 → 音高修正 / Formant / 和声 →
 //! 延迟 → 混响 → Pan/Width → ALM 限幅（ALM TARGET 阈值 + CEILING 硬上限）→ 总 Mix。

@@ -1,6 +1,5 @@
-//! DS LA-2A：用 `ds-kit` 重写的 Teletronix LA-2A 风格光电压缩器。
+//! DS Opto Comp：用 `ds-kit` 重写的 Teletronix OPTO COMP 风格光电压缩器。
 //!
-//! 外观照 LA-2A 原版走：米色面板（#D9CBA8）、深棕色的刻度和字，左边两只大旋钮
 //! （Peak Reduction / Gain），右边一只指针式 VU 表；DS 加出来的 Emphasis / Mix 收成
 //! 底下一排小旋钮。面板 420×256，不套卡片——卡片的深灰会把米色底盖掉。
 //!
@@ -44,20 +43,19 @@ const CARDS: [Card; 0] = [];
 ///
 /// 命中区是 cx ± (r + 3)：大旋钮 51..141 / 169..259，小旋钮 56..92 / 132..168，互不重叠。
 const CONTROLS: [Control; 4] = [
-    Control::Knob { id: "peak", cx: 96.0, cy: 108.0, r: 42.0, caption: "", bipolar: false },
-    Control::Knob { id: "gain", cx: 214.0, cy: 108.0, r: 42.0, caption: "", bipolar: true },
-    Control::Knob { id: "emphasis", cx: 74.0, cy: 210.0, r: 15.0, caption: "", bipolar: false },
-    Control::Knob { id: "mix", cx: 150.0, cy: 210.0, r: 15.0, caption: "", bipolar: false },
+    Control::Knob { id: "peak", cx: 324.0, cy: 108.0, r: 42.0, caption: "", bipolar: false },
+    Control::Knob { id: "gain", cx: 206.0, cy: 108.0, r: 42.0, caption: "", bipolar: true },
+    Control::Knob { id: "emphasis", cx: 346.0, cy: 210.0, r: 15.0, caption: "", bipolar: false },
+    Control::Knob { id: "mix", cx: 270.0, cy: 210.0, r: 15.0, caption: "", bipolar: false },
 ];
 
-/// 面板配色：米色底 + 深棕的强调色（原版 LA-2A 的喷漆与丝印）。
-const PANEL: Color = Color::rgb(0xD9CBA8);
-const ACCENT: Color = Color::rgb(0x6B4F2A);
-const INK: Color = Color::rgb(0x3E2F1D);
-const SUB_INK: Color = Color::rgb(0x7A6446);
-const RULE: Color = Color::rgb(0xB49F78);
-const VU_FACE: Color = Color::rgb(0xEFE6CB);
-const VU_TICK: Color = Color::rgb(0x8A7150);
+const PANEL: Color = Color::rgb(0x594A24);
+const ACCENT: Color = Color::rgb(0xD8B991);
+const INK: Color = Color::rgb(0xE3D3C0);
+const SUB_INK: Color = Color::rgb(0xBBA383);
+const RULE: Color = Color::rgb(0x897349);
+const VU_FACE: Color = Color::rgb(0x352C0F);
+const VU_TICK: Color = Color::rgb(0xB19673);
 
 const TITLE: Font = Font::condensed(22, 0).bold();
 const SUBTITLE: Font = Font::new(8).bold();
@@ -66,15 +64,15 @@ const TICKS: Font = Font::new(8);
 const READ: Font = Font::new(10).bold();
 
 /// VU 表的外框、指针轴与刻度半径。
-const VU: Rect = Rect::new(292.0, 76.0, 110.0, 112.0);
-const VU_PIVOT: (f32, f32) = (347.0, 174.0);
+const VU: Rect = Rect::new(18.0, 76.0, 110.0, 112.0);
+const VU_PIVOT: (f32, f32) = (73.0, 174.0);
 const VU_R: f32 = 56.0;
 /// VU 的满刻度：20 dB 的增益衰减。
 const VU_DB: f32 = 20.0;
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS LA-2A",
-    word: "LA-2A",
+    name: "DS Opto Comp",
+    word: "OPTO COMP",
     about: "DS Studio's opto compressor",
     settings: &SETTINGS,
     version: None,
@@ -194,19 +192,15 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 
 /// `Spec::paint`：标题、旋钮名字、右边的指针式 VU 表（0..20 dB 的 GR）。
 fn paint(c: &mut Canvas, _area: Rect, _v: &[i32], levels: Levels) {
-    // 标题：LA-2A + 原版那行小字。
-    c.text(TITLE, 18.0, 8.0, ACCENT, "LA-2A");
-    let tw = c.text_width(TITLE, "LA-2A");
-    c.text(SUBTITLE, 18.0 + tw + 10.0, 18.0, SUB_INK, "LEVELING AMPLIFIER");
     c.fill_rect(Rect::new(18.0, 36.0, 254.0, 1.0), RULE);
 
     // 大旋钮的名字。
-    for (cx, name) in [(96.0f32, "PEAK REDUCTION"), (214.0, "GAIN")] {
+    for (cx, name) in [(324.0f32, "PEAK REDUCTION"), (206.0, "GAIN")] {
         let w = c.text_width(NAMES, name);
         c.text(NAMES, cx - w / 2.0, 46.0, SUB_INK, name);
     }
     // 小旋钮的名字。
-    for (cx, name) in [(74.0f32, "EMPHASIS"), (150.0, "MIX")] {
+    for (cx, name) in [(346.0f32, "EMPHASIS"), (270.0, "MIX")] {
         let w = c.text_width(TICKS, name);
         c.text(TICKS, cx - w / 2.0, 180.0, SUB_INK, name);
     }
@@ -289,7 +283,7 @@ mod tests {
                     assert!(cy - r - 3.0 >= 0.0 && cy + r + 3.0 <= 256.0, "{id} 纵向出了面板");
                     assert!(SPEC.settings.iter().any(|s| s.id == *id), "{id} 没有对应的参数");
                 }
-                _ => panic!("DS LA-2A 只应有旋钮控件"),
+                _ => panic!("DS Opto Comp 只应有旋钮控件"),
             }
         }
         for setting in SPEC.settings {

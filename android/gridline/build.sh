@@ -42,7 +42,8 @@ cd "$src"
         third_party/vst3/pluginterfaces/base/coreiids.cpp third_party/vst3/pluginterfaces/base/funknown.cpp \
         third_party/rubberband/single/RubberBandSingle.cpp third_party/rtmidi/RtMidi.cpp \
         third_party/lua/src/*.c third_party/stb/gridline_stb_image.c third_party/stb/gridline_stb_pictures.c \
-        third_party/ara/ARA_Library/Debug/ARADebug.c third_party/monocypher/monocypher.c \
+        third_party/ara/ARA_Library/Debug/ARADebug.c third_party/ara/ARA_Library/Dispatch/ARAHostDispatch.cpp \
+        third_party/monocypher/monocypher.c src/host/ui/QuietWindows.cpp \
         "$glue/ds_clap.cpp" "$glue/ds_ui.cpp" "$glue/ds_stubs.cpp" "$glue/ds_und_stubs.s" \
         "$gen/DemoSongData.cpp" "$gen/IconData.cpp" "$gen/McpDocs.cpp" "$gen/WordmarkData.cpp"
 } | sort -u > "$build/sources.txt"

@@ -864,7 +864,7 @@ std::string paramText(int k, double v, const std::vector<float>* params) {
 
 // ------------------------------------------------------------------ catalogue
 void appendInfos(std::vector<PluginInfo>& v) {
-  PluginInfo p{kType, "Serum 2", "Synth", PluginKind::Generator, {}, false, {}};
+  PluginInfo p{kType, "Wavetable", "Synth", PluginKind::Generator, {}, false, {}};
   p.params.resize(kParamCount);
   p.sequencerParams = {G_ArpOn, G_ClipOn};  // K-438: what it plays can be written into the piano roll
   p.seqParts = {G_MidiOut, 3.0f, 1.0f, G_ArpOn, G_ClipOn};  // MIDI Out: Arpeggiator, Clip Player

@@ -1,10 +1,9 @@
-//! DS Auto-Tune：DS Studio 的实时音高校正，照 EPSM「Choongtai Auto-Tune」截图排的页面。
 //!
 //! 15 个参数，DSP 在本 crate 内：交叉淡化的变调器（Transpose + FShift + Detune + Vibrato LFO 组成目标音高，
 //! Retune Speed 是平滑速度、Flex 是校正曲线的软硬、Humanize 是抖动、Mix 干湿、Formant 共振峰、Track 校正
 //! 强度、Output 输出增益）。
 //!
-//! 页面 840×560（深灰 + 黄色）：左上 AUTO-TUNE 字标 + 预设框；左侧 LIBRARIAN 栏（Search presets + 分类 +
+//! 页面 840×560（深灰 + 黄色）：左上 PITCH 字标 + 预设框；左侧 LIBRARIAN 栏（Search presets + 分类 +
 //! 预设列表）；中间调性键盘 + NOTE 行 + INPUT 行；右侧两排旋钮 RETUNE / FLEX / HUMANIZE / VIBRATO / MIX /
 //! FORMANT / FSHIFT / TRANSP / DETUNE / TRACK / OUTPUT。
 //!
@@ -68,7 +67,7 @@ const CARDS: [Card; 1] = [Card { x0: 620.0, x1: 820.0, y0: 6.0, y1: 42.0, headin
 
 /// 旋钮布局：右侧两排。
 const KNOB_X: [f32; 6] = [430.0, 520.0, 610.0, 700.0, 790.0, 880.0];
-const KNOB_Y: [f32; 2] = [150.0, 250.0];
+const KNOB_Y: [f32; 2] = [250.0, 150.0];
 
 const CONTROLS: [Control; 15] = [
     Control::Knob { id: "retune", cx: KNOB_X[0], cy: KNOB_Y[0], r: 30.0, caption: "RETUNE", bipolar: false },
@@ -89,16 +88,15 @@ const CONTROLS: [Control; 15] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：照截图——深灰面板 + 黄色强调。
 
-const PANEL_TOP: Color = Color::rgb(0x1C1D20);
-const PANEL_BOTTOM: Color = Color::rgb(0x111214);
-const HEAD_LINE: Color = Color::rgb(0x2E2F34);
-const ACCENT: Color = Color::rgb(0xE8C33C);
-const INK: Color = Color::rgb(0xE6E3DB);
-const DIM: Color = Color::rgb(0x878A8F);
-const WELL_BG: Color = Color::rgb(0x0E0F11);
-const WELL_LINE: Color = Color::rgb(0x2E2F34);
+const PANEL_TOP: Color = Color::rgb(0xDFE0E3);
+const PANEL_BOTTOM: Color = Color::rgb(0xEBECEE);
+const HEAD_LINE: Color = Color::rgb(0xCBCCD1);
+const ACCENT: Color = Color::rgb(0xCAA210);
+const INK: Color = Color::rgb(0x242119);
+const DIM: Color = Color::rgb(0x707378);
+const WELL_BG: Color = Color::rgb(0xEEEFF1);
+const WELL_LINE: Color = Color::rgb(0xCBCCD1);
 
 const TITLE: Font = Font::new(24).bold();
 const GROUP: Font = Font::new(13).bold();
@@ -344,7 +342,6 @@ fn centered(c: &mut Canvas, f: Font, cx: f32, y: f32, col: Color, s: &str) {
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     let get = |k: usize| v.get(k).copied().unwrap_or(0);
 
-    c.text(TITLE, 20.0, 12.0, ACCENT, "AUTO-TUNE");
 
     // 左侧 LIBRARIAN
     c.text(GROUP, 32.0, 84.0, INK, "LIBRARIAN");
@@ -384,7 +381,7 @@ fn draw_keys(c: &mut Canvas) {
     for oct in 0..1 {
         for &off in white.iter() {
             let _midi = 48 + off;
-            c.fill_rect(Rect::new(x, y0, kw - 2.0, y1 - y0), Color::rgb(0xE6E3DB));
+            c.fill_rect(Rect::new(x, y0, kw - 2.0, y1 - y0), Color::rgb(0x242119));
             x += kw;
         }
     }
@@ -393,7 +390,7 @@ fn draw_keys(c: &mut Canvas) {
         if off != 0 && off != 5 {
             let bw = kw * 0.6;
             let bx = x - bw / 2.0;
-            c.fill_rect(Rect::new(bx, y0, bw, (y1 - y0) * 0.6), Color::rgb(0x111214));
+            c.fill_rect(Rect::new(bx, y0, bw, (y1 - y0) * 0.6), Color::rgb(0xEBECEE));
         }
         x += kw;
     }
@@ -430,8 +427,8 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Auto-Tune",
-    word: "AUTO-TUNE",
+    name: "DS Pitch",
+    word: "PITCH",
     about: "DS Studio's real-time pitch correction",
     settings: &SETTINGS,
     version: None,

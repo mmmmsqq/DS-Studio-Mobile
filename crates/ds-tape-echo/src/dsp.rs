@@ -99,7 +99,6 @@ impl Default for Settings {
 /// 磁头倍数：FREE 和 1 号头都是 1×（FREE 表示不锁磁头，直接走 Time），2 号头 2×，3 号头 3×。
 ///
 /// 面板上的毫秒读数就是 `time_ms × head_mult(head)`：Time = 125 ms 时三个头分别是
-/// 125 / 250 / 375 ms，和原版 HEAD 1 / 2 / 3 的读数一致。
 pub fn head_mult(head: i32) -> f64 {
     match head {
         2 => 2.0,

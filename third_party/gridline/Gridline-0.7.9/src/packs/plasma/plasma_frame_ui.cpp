@@ -269,7 +269,7 @@ void ownSwitches(Ctx& c, float x0) {
 }
 
 const char* const kTabNames[TabCount] = {"OSC", "FX", "MATRIX", "GLOBAL", "SETUP"};
-const char* const kTabTips[TabCount] = {"OSC: the oscillators, filters, envelopes, LFOs and macros (Serum 2 page)",
+const char* const kTabTips[TabCount] = {"OSC: the oscillators, filters, envelopes, LFOs and macros (Wavetable page)",
                                         "FX: Main, Send A and Send B effect chains",
                                         "MATRIX: modulation matrix grouped by source or target",
                                         "GLOBAL: voices, glide, bend, expression, arpeggiator, phrases, key zones",
@@ -298,7 +298,7 @@ void topBar(Ctx& c) {
     sgRaised(c, 24.f, 12.f, 24.f, 24.f, false, false, 3.0f);
     const ImVec2 pts[6] = {c.p(28.5f, 28.0f), c.p(32.5f, 19.5f), c.p(32.5f, 28.0f), c.p(37.5f, 19.5f), c.p(37.5f, 28.0f), c.p(43.5f, 20.5f)};
     c.dl->AddPolyline(pts, 6, P.hot, 0, std::max(1.5f, c.s(1.9f)));
-    text(c, 56.f, cy - sgPx(16.f) * 0.72f, "Serum 2", P.title, sgPx(16.f), true);
+    text(c, 56.f, cy - sgPx(16.f) * 0.72f, "Wavetable", P.title, sgPx(16.f), true);
   }
   const float leftEnd = soundPicker(c, 144.f);
   ownSwitches(c, 970.f);

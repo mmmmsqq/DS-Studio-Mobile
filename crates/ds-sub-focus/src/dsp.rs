@@ -1,4 +1,4 @@
-//! DS Sub Focus 的 DSP：二阶 Butterworth 分频 → 低频单声道化与 tanh 饱和 → 和干声混合。
+//! DS Bass Focus 的 DSP：二阶 Butterworth 分频 → 低频单声道化与 tanh 饱和 → 和干声混合。
 //!
 //! 每个声道各有一套状态（低通 + 高通两只二阶节），逐样点算：
 //!

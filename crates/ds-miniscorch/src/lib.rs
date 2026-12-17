@@ -22,7 +22,6 @@
 //! DSP 内联在 [`dsp`] 里，逐行对照 `src/packs/mini/mini_tone_dsp.cpp` 的 `class Scorch`，
 //! 不碰 `crates/ds-dsp` 的共享代码；这里只负责参数、编辑器布局和插件外壳。
 //!
-//! 界面照 EPSM 参考截图 `DS FILTER/…Choongtai Rungs`（同样是「曲线井 + 一排旋钮 + Mode 按钮条」的
 //! 驱动滤波器）：深蓝灰面板、石板灰井、lime 强调色。井里画当前 Type / Cutoff / Q 的频响曲线，
 //! 下面是 CUTOFF / Q / DRIVE / MIX 四个旋钮，最底两排是 Type 与 Flavour 的横向分段按钮。
 
@@ -91,7 +90,6 @@ const LABELS: [(f32, f32, &'static str); 4] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照 Choongtai Rungs 截图：深蓝灰面板 + 石板灰井 + lime 强调色）
 
 const PANEL_TOP: Color = Color::rgb(0x272F38);
 const PANEL_BOTTOM: Color = Color::rgb(0x1D242B);
@@ -146,7 +144,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
     c.fill_rect(Rect::new(0.0, 0.0, panel.w, 30.0), HEADER);
     c.fill_rect(Rect::new(0.0, 30.0, panel.w, 1.0), ACCENT.with_alpha(70));
-    // 机身：一块比外框略亮的圆角面板，井和旋钮都落在它上面（截图里的卡片就是这个层次）。
     let body = Rect::new(8.0, 31.0, panel.w - 16.0, panel.h - 43.0);
     c.fill_rrect(body, 8.0, BODY_FILL);
     c.stroke_rrect(body.inset(0.5), 8.0, 1.0, BODY_LINE);
@@ -249,7 +246,6 @@ fn biquad_db(kind: i32, f0: f64, q: f64, f: f64) -> f64 {
 }
 
 /// 当前参数下的频响。Drive / Flavour / Mix 是饱和与干湿，不改变线性频响，所以曲线只跟
-/// Type / Cutoff / Q 走（和截图里 Rungs 的曲线一样）。
 fn response_db(v: &[i32], f: f64) -> f64 {
     let kind = v.get(TYPE).copied().unwrap_or(0).clamp(0, 3);
     let f0 = v.get(CUTOFF).copied().unwrap_or(1000).clamp(20, 20_000) as f64;
@@ -276,7 +272,6 @@ fn grid(c: &mut Canvas, well: Rect) {
     }
 }
 
-/// 一条带微弱外发光的折线（截图里的曲线有一圈柔光）。
 fn glow_curve(c: &mut Canvas, pts: &[(f32, f32)]) {
     c.polyline(pts, 4.0, CURVE.with_alpha(45));
     c.polyline(pts, 1.6, CURVE);

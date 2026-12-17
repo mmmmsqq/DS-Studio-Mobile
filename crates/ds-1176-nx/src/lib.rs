@@ -1,12 +1,7 @@
-//! DS 1176：用 `ds-kit` 重写的 Universal Audio 1176 风格 FET 压缩器，面板照 EPSM *Choongtai 1176* 的截图重做。
 //!
-//! 版式照着截图从上往下排：
 //!
-//! * 顶上一条金属灰标题带：红色电源灯 + 大号「DS 1176」+ 中间一块凹进去的 LCD 提示井 + 右边的「DS STUDIO」；
-//! * 标题带下面是一整块深灰拉丝铝面板（第一张卡片），顶上先是一排工厂预设按钮（截图里那排 Default / Vocal
+//! * 顶上一条金属灰标题带：红色电源灯 + 大号「DS FET Comp」+ 中间一块凹进去的 LCD 提示井 + 右边的「DS STUDIO」；
 //!   Level / … 的位置，ds-kit 会按卡片宽度自动换行）；
-//! * 面板中间是「FET COMPRESSOR」小节（第二张卡片，卡片自己的 heading 就是截图里那行居中的小节标题），小节里从
-//!   左到右四只大旋钮 INPUT / ATTACK / RELEASE / OUTPUT：金属圆盘 + 琥珀色弧线，旋钮名下是数值（截图里的
 //!   `+0.0 dB` / `50 µs` / `148 ms` 那种写法）；
 //! * 旋钮下面左边写 RATIO，右边一排五格分段按钮 4 / 8 / 12 / 20 / ALL（选中的那格用琥珀色填底）；
 //! * 小节右边是竖着的 VU 表：深井里从上往下长 GR 条（表头切到 OUT 时改成从下往上长的输出电平条），
@@ -19,7 +14,6 @@
 //!
 //! 面板 420×256；尺寸紧的时候先保四只大旋钮和右边的 VU 表。全程中文注释，绘制里没有 `unwrap` / `panic`。
 //!
-//! spec: 参考图 `Screenshot_2026-12-12-12-17-25-041_com.choongtai.EPM.jpg`（EPSM Choongtai 1176 页面）。
 
 mod dsp;
 
@@ -30,7 +24,7 @@ use nih_plug::prelude::*;
 use os_ui::kit::lemon::plug;
 use os_ui::{Canvas, Color, Font, Rect};
 
-/// 参数下标：顺序固定（保存状态按顺序读），前五个沿用旧的 DS 1176 NX。
+/// 参数下标：顺序固定（保存状态按顺序读），前五个沿用旧的 DS FET Comp NX。
 const INPUT: usize = 0;
 const ATTACK: usize = 1;
 const RELEASE: usize = 2;
@@ -42,13 +36,11 @@ const BYPASS: usize = 7;
 
 /// Ratio 的五档档名，顺序与 `dsp::RATIOS` 一致；最后一档是 1176 的「四个按钮全按下」。
 ///
-/// 按钮上只写数字（截图里就是 `4` `8` `12` `20` `ALL`），提示行里也用它，避免面板上挤成 `4:1`。
 const RATIO_NAMES: [&str; 5] = ["4", "8", "12", "20", "ALL"];
 
 /// 表头两档：GR（增益衰减，从上往下长）与 OUT（输出电平，从下往上长）。
 const METER_NAMES: [&str; 2] = ["GR", "OUT"];
 
-/// 侧链两档：OFF = 全频检测（原版 1176），HPF = 检测器加 120 Hz 低切。
 const SC_NAMES: [&str; 2] = ["OFF", "HPF"];
 
 /// 旁通两档：OFF = 正常处理，ON = 直通。
@@ -59,7 +51,6 @@ const BYPASS_NAMES: [&str; 2] = ["OFF", "ON"];
 /// 比例尺：input / output 存 0.1 dB（±240 = ±24.0 dB），attack / release 是 0..100%，
 /// ratio 是 0..4 的档位；meter / sidechain / bypass 是 0 / 1 的开关。
 ///
-/// 默认值照截图：4:1、Attack 50 µs、Release 148 ms、输入输出 0 dB（换算成百分比正好是 0 / 25 / 35）。
 const SETTINGS: [Setting; 8] = [
     Setting { id: "input", name: "Input", range: (-240, 240), start: 0, magnet: Some(0) },
     Setting { id: "attack", name: "Attack", range: (0, 100), start: 25, magnet: None },
@@ -71,13 +62,11 @@ const SETTINGS: [Setting; 8] = [
     Setting { id: "bypass", name: "Bypass", range: (0, 1), start: 0, magnet: None },
 ];
 
-/// 面板尺寸：420×256（截图那块窗口比例略宽，这里按任务给的尺寸，纵向多出来的空间给了预设行）。
 const SIZE: (u32, u32) = (420, 256);
 
 /// 第一张卡片：整块铝面板，留出顶部 26 px 的标题带和四周 6 px 的机箱边。
 const PLATE: Card = Card { x0: 6.0, x1: 414.0, y0: 26.0, y1: 250.0, heading: "" };
 
-/// 第二张卡片：截图里那个「FET COMPRESSOR」小节，heading 就是小节标题（ds-kit 会画成居中的大字距小标题，
 /// 两边各带一条细线）。
 const SECTION: Card = Card { x0: 14.0, x1: 406.0, y0: 92.0, y1: 214.0, heading: "FET COMPRESSOR" };
 
@@ -85,13 +74,12 @@ const CARDS: [Card; 2] = [PLATE, SECTION];
 
 /// 四只大旋钮 + 五格比率 + 表头切换 + 两个开关，一个参数一个控件。
 ///
-/// 旋钮半径 26（直径 52，是面板上最大的东西，和截图里「先保大旋钮」的要求一致）；横坐标 54 / 140 / 226 / 312，
 /// 右边 342..406 那一条留给 VU 表。
 const CONTROLS: [Control; 8] = [
-    Control::Knob { id: "input", cx: 54.0, cy: 124.0, r: 26.0, caption: "INPUT", bipolar: true },
-    Control::Knob { id: "attack", cx: 140.0, cy: 124.0, r: 26.0, caption: "ATTACK", bipolar: false },
-    Control::Knob { id: "release", cx: 226.0, cy: 124.0, r: 26.0, caption: "RELEASE", bipolar: false },
-    Control::Knob { id: "output", cx: 312.0, cy: 124.0, r: 26.0, caption: "OUTPUT", bipolar: true },
+    Control::Knob { id: "input", cx: 312.0, cy: 124.0, r: 26.0, caption: "INPUT", bipolar: true },
+    Control::Knob { id: "attack", cx: 226.0, cy: 124.0, r: 26.0, caption: "ATTACK", bipolar: false },
+    Control::Knob { id: "release", cx: 140.0, cy: 124.0, r: 26.0, caption: "RELEASE", bipolar: false },
+    Control::Knob { id: "output", cx: 54.0, cy: 124.0, r: 26.0, caption: "OUTPUT", bipolar: true },
     Control::Segments { id: "ratio", x0: 66.0, x1: 330.0, y: 182.0, names: &RATIO_NAMES },
     Control::Segments { id: "meter", x0: 346.0, x1: 392.0, y: 182.0, names: &METER_NAMES },
     Control::Segments { id: "sidechain", x0: 222.0, x1: 290.0, y: 222.0, names: &SC_NAMES },
@@ -104,7 +92,7 @@ const LABELS: [(f32, f32, &'static str); 5] = [
     (40.0, 187.0, "RATIO"),
     (34.0, 227.0, "BYPASS"),
     (186.0, 227.0, "SIDE CHAIN"),
-    (352.0, 227.0, "SERIES 1176"),
+    (352.0, 227.0, "FET SERIES"),
     (370.0, 9.0, "DS STUDIO"),
 ];
 
@@ -129,35 +117,32 @@ const VALUES_Y: f32 = 168.0;
 /// 表读数那一行的顶端。
 const READING_Y: f32 = 169.0;
 
-/// 数值文字：比旋钮名（8 px）大一号，截图里数值和名字差不多高。
 const VALUE: Font = Font::new(9).bold();
 
-/// 大标题的字号：condensed，和截图里那种瘦高的机型名接近。
 const TITLE: Font = Font::condensed(16, 0).bold();
 
-/// 面板配色：近黑的机箱 + 略亮的拉丝铝面板 + 琥珀强调色（截图里的金色弧线与选中格）。
-const PANEL_TOP: Color = Color::rgb(0x2A2D31);
-const PANEL_BOTTOM: Color = Color::rgb(0x111315);
-const HEADER_TOP: Color = Color::rgb(0x35393E);
-const HEADER_BOTTOM: Color = Color::rgb(0x23262A);
-const EDGE_LIGHT: Color = Color::rgb(0x4C535A);
-const EDGE_DARK: Color = Color::rgb(0x0A0B0C);
+const PANEL_TOP: Color = Color::rgb(0xCED1D5);
+const PANEL_BOTTOM: Color = Color::rgb(0xEAECEE);
+const HEADER_TOP: Color = Color::rgb(0xC1C5CA);
+const HEADER_BOTTOM: Color = Color::rgb(0xD5D8DC);
+const EDGE_LIGHT: Color = Color::rgb(0xA4ACB4);
+const EDGE_DARK: Color = Color::rgb(0xF3F4F5);
 /// 标题带上的拉丝：一道比底亮一点点的白，叠在渐变上就是金属纹。
-const BRUSH: Color = Color::rgb(0xffffff).with_alpha(7);
-const ACCENT: Color = Color::rgb(0xD8BC5A);
-const INK: Color = Color::rgb(0xD6DADE);
-const DIM: Color = Color::rgb(0x8B9197);
-const WELL_BG: Color = Color::rgb(0x171A1D);
-const WELL_LINE: Color = Color::rgb(0x373C42);
+const BRUSH: Color = Color::rgb(0x000000).with_alpha(7);
+const ACCENT: Color = Color::rgb(0xAA8C22);
+const INK: Color = Color::rgb(0x212529);
+const DIM: Color = Color::rgb(0x686E74);
+const WELL_BG: Color = Color::rgb(0xE2E5E8);
+const WELL_LINE: Color = Color::rgb(0xBDC2C8);
 /// 表条的钢色：上亮下暗，像一块拉丝铝。
-const STEEL_TOP: Color = Color::rgb(0xDADEE2);
-const STEEL_BOTTOM: Color = Color::rgb(0x7F868D);
+const STEEL_TOP: Color = Color::rgb(0x1D2125);
+const STEEL_BOTTOM: Color = Color::rgb(0x717981);
 /// 表条快到顶时的警告色（琥珀）与危险色（橙红）。
-const WARN_TOP: Color = Color::rgb(0xE7B44C);
-const WARN_BOTTOM: Color = Color::rgb(0xB2791F);
-const HOT: Color = Color::rgb(0xD2552F);
+const WARN_TOP: Color = Color::rgb(0xB98212);
+const WARN_BOTTOM: Color = Color::rgb(0xE6A847);
+const HOT: Color = Color::rgb(0xD75026);
 /// 标题带上的电源灯。
-const LED: Color = Color::rgb(0xC33A2E);
+const LED: Color = Color::rgb(0xD74336);
 
 /// 七个工厂预设：名字 + 八个整数，顺序同 `SETTINGS`。
 ///
@@ -175,8 +160,8 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS 1176",
-    word: "1176 NX",
+    name: "DS FET Comp",
+    word: "FET COMP",
     about: "DS Studio's FET compressor, rebuilt on ds-kit",
     settings: &SETTINGS,
     version: None,
@@ -208,7 +193,6 @@ fn text(setting: usize, v: i32) -> String {
     match setting {
         INPUT | OUTPUT => {
             let db = v as f32 / 10.0;
-            // 截图里就是 `+0.0 dB`（带正号和空格），零位也写 +。
             format!("{db:+.1} dB")
         }
         ATTACK => format!("{:.0} µs", dsp::attack_us(v as f64)),
@@ -387,11 +371,10 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect(Rect::new(0.0, 25.0, panel.w, 1.0), EDGE_DARK);
     c.fill_rect(Rect::new(0.0, 26.0, panel.w, 1.0), EDGE_LIGHT.with_alpha(70));
 
-    // 左边一道琥珀竖条 + 红色电源灯（截图里标题带左边那颗红点）。
     c.fill_rect(Rect::new(0.0, 1.0, 2.0, 24.0), ACCENT.with_alpha(190));
     c.fill_circle(16.0, 13.0, 6.0, LED.with_alpha(38));
     c.fill_circle(16.0, 13.0, 3.0, LED);
-    c.fill_circle(15.0, 12.0, 1.0, Color::rgb(0xE8735F));
+    c.fill_circle(15.0, 12.0, 1.0, Color::rgb(0xA52712));
 }
 
 /// `Spec::paint`：标题、四只旋钮的数值、右边的 VU 表。
@@ -403,8 +386,7 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
 /// 注意画序：`paint` 在卡片、控件之后，所以这里画的东西都会压在旋钮上面——只画在控件让开的位置上
 /// （数值在旋钮名下面，表在右边那一列，标题在标题带里）。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
-    // 标题：大号「DS 1176」。
-    c.text(TITLE, 28.0, 3.0, INK, "DS 1176");
+    // 标题：大号「DS FET Comp」。
 
     // 旋钮数值：四栏各 68 px，居中对齐在旋钮名下；右边让开 VU 表。
     let lh = c.line_height(VALUE);
@@ -425,7 +407,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
 fn vu(c: &mut Canvas, levels: Levels, mode: i32) {
     let m = BAR;
 
-    // 井：深色内嵌 + 一像素亮边（截图里 GR 表就是一个空着的深色圆角框）。
     c.fill_rrect(m, 3.0, WELL_BG);
     c.stroke_rrect(m.inset(0.5), 3.0, 1.0, WELL_LINE);
 
@@ -554,7 +535,7 @@ mod tests {
                 assert!(*cy - *r >= SECTION.y0 && *cy + *r <= SECTION.y1, "{id} 纵向出了小节");
             }
         }
-        assert_eq!(count, 4, "截图里正好四只大旋钮");
+        assert_eq!(count, 4, "四只大旋钮");
         assert_eq!(RATIO_NAMES, ["4", "8", "12", "20", "ALL"]);
     }
 

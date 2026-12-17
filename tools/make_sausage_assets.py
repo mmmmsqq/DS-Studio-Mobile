@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds DS Sausage's embedded UI assets from the two Sausage Fattener screenshots.
+"""Builds DS Thickener's embedded UI assets from the two Sausage Fattener screenshots.
 
     python3 tools/make_sausage_assets.py
 

@@ -33,10 +33,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::content::install::{self, Progress, SHIPPED_RELEASE};
 
-/// The project's GitHub repository.
+/// The upstream project's GitHub repository: the sound library's releases come from there.
 pub const REPO: &str = "daijro/honeydew";
+/// This project's repository and website (About, Help and the new-version dialog).
+pub const REPO_URL: &str = "https://github.com/mmmmsqq/DS-Studio-Mobile";
+pub const WEBSITE_URL: &str = "https://mmmmsqq.github.io/DS-Studio-Mobile/";
 /// Its latest release, in GitHub's API.
-const LATEST: &str = "https://api.github.com/repos/daijro/honeydew/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/mmmmsqq/DS-Studio-Mobile/releases/latest";
 /// Its sound library releases' tags (`sounds-<version>`), each made when its release is published.
 const SOUNDS_TAGS: &str =
     "https://api.github.com/repos/daijro/honeydew/git/matching-refs/tags/sounds-";
@@ -60,6 +63,9 @@ pub struct Release {
     /// Its page.
     #[serde(default)]
     pub html_url: String,
+    /// When it was published (ISO 8601), for the new-version dialog.
+    #[serde(default)]
+    pub published_at: String,
     #[serde(default)]
     pub assets: Vec<Asset>,
 }
@@ -217,7 +223,7 @@ pub fn allow_mobile_data(on: bool) {
 }
 
 /// The kept answer: when GitHub was asked, in seconds since 1970, its answer, the newest sound library this build can
-/// read ("" before any), and the newest version the app told about ([`announce`]).
+/// read ("" before any), and the version whose update the user ignored ([`ignore`]).
 #[derive(Default, Serialize, Deserialize)]
 struct Cache {
     checked: u64,
@@ -225,7 +231,7 @@ struct Cache {
     #[serde(default)]
     sounds: String,
     #[serde(default)]
-    announced: String,
+    ignored: String,
 }
 
 /// The newest sound library among `tags` (`sounds-<version>`) that a build shipping `shipped` reads: one of the same
@@ -297,13 +303,13 @@ pub fn check(auto: bool) {
         let tags = tags.iter().map(|t| t.name.trim_start_matches("refs/tags/"));
         let sounds = newest_sounds(tags, SHIPPED_RELEASE);
         if let Ok(release) = &found {
-            let announced = kept.map(|c| c.announced).unwrap_or_default();
+            let ignored = kept.map(|c| c.ignored).unwrap_or_default();
             let (checked, release, sounds) = (now(), release.clone(), sounds.clone());
             store(&Cache {
                 checked,
                 release,
                 sounds,
-                announced,
+                ignored,
             });
         }
         with(|s| {
@@ -329,8 +335,8 @@ fn api<T: serde::de::DeserializeOwned>(url: &str) -> io::Result<T> {
     serde_json::from_slice(&bytes?).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
-/// The latest release's version, once, when it is newer than this build and than the last one told about: the app
-/// tells the user about it.
+/// The latest release's version, once per run, when it is newer than this build and not ignored: the app shows the
+/// new-version dialog for it.
 pub fn announce() -> Option<String> {
     let version = with(|s| {
         let latest = s.latest.as_ref().filter(|r| r.newer())?;
@@ -338,16 +344,20 @@ pub fn announce() -> Option<String> {
         (s.announced != version).then(|| s.announced.clone_from(&version))?;
         Some(version)
     })?;
-    let mut kept = cache().unwrap_or_default();
-    if !kept.announced.is_empty() && !install::older(&kept.announced, &version) {
+    if cache().unwrap_or_default().ignored == version {
         return None;
     }
-    kept.announced.clone_from(&version);
+    Some(version)
+}
+
+/// `version`'s update is ignored: not announced again, while a newer version still is.
+pub fn ignore(version: &str) {
+    let mut kept = cache().unwrap_or_default();
+    kept.ignored = version.to_owned();
     if kept.release.tag_name.is_empty() {
         kept.release = with(|s| s.latest.clone()).unwrap_or_default();
     }
     store(&kept);
-    Some(version)
 }
 
 /// Downloads this build's download of the latest release on a worker, then installs it as the module docs say.

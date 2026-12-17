@@ -313,7 +313,6 @@ mod tests {
         }
     }
 
-    /// Gridline 官方测试的同款用例：反相输入（纯侧）在 Width 0 时被吃干净。
     #[test]
     fn width_zero_removes_a_pure_side_signal() {
         let n = 4_800;

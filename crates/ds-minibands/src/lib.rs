@@ -19,7 +19,6 @@
 //!
 //! DSP 就在本 crate 的 `dsp` 模块里（`crates/ds-dsp` 不动）。
 //!
-//! 界面照 EPSM 参考截图 `DS FILTER/…Choongtai Bands`：深蓝灰面板、石板灰的示波井、黄绿色（lime）
 //! 曲线和强调色。井里画三段合成频响（两条分频点竖线 + 对数频率网格），下面五个旋钮排成一行：
 //! LOW / MID / HIGH / LOW SPLIT / HIGH SPLIT。
 
@@ -82,7 +81,6 @@ const LABELS: [(f32, f32, &'static str); 5] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照 Choongtai Bands 截图：深蓝灰面板 + 石板灰井 + lime 强调色）
 
 const PANEL_TOP: Color = Color::rgb(0x272F38);
 const PANEL_BOTTOM: Color = Color::rgb(0x1D242B);
@@ -136,7 +134,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
     c.fill_rect(Rect::new(0.0, 0.0, panel.w, 30.0), HEADER);
     c.fill_rect(Rect::new(0.0, 30.0, panel.w, 1.0), ACCENT.with_alpha(70));
-    // 机身：一块比外框略亮的圆角面板，井和旋钮都落在它上面（截图里的卡片就是这个层次）。
     let body = Rect::new(8.0, 31.0, panel.w - 16.0, panel.h - 43.0);
     c.fill_rrect(body, 8.0, BODY_FILL);
     c.stroke_rrect(body.inset(0.5), 8.0, 1.0, BODY_LINE);
@@ -241,7 +238,6 @@ fn grid(c: &mut Canvas, well: Rect) {
     }
 }
 
-/// 一条带微弱外发光的折线（截图里的曲线有一圈柔光）。
 fn glow_curve(c: &mut Canvas, pts: &[(f32, f32)]) {
     c.polyline(pts, 4.0, CURVE.with_alpha(45));
     c.polyline(pts, 1.6, CURVE);
@@ -289,7 +285,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     let w = c.text_width(SMALL, &read);
     c.text(SMALL, 408.0 - w, 10.0, INK, &read);
 
-    // 底部一行小字：把「4 阶 LR 分频」这件事说清楚（截图里的 Bands 底部也有一行说明）。
     let note = "LR4 SPLITS · LOW / MID / HIGH";
     let nw = c.text_width(SMALL, note);
     c.text(SMALL, ((420.0 - nw) / 2.0).round(), 234.0, FAINT.with_alpha(170), note);

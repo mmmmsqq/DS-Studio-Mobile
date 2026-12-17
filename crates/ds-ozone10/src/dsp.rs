@@ -1,4 +1,4 @@
-//! DS Ozone 10 的 DSP：母带链（8 段 EQ → 多段动态 → 声场 → 限幅 → 抖动）。
+//! DS Master 10 的 DSP：母带链（8 段 EQ → 多段动态 → 声场 → 限幅 → 抖动）。
 //!
 //! 信号链，每个采样一遍：
 //!
@@ -255,10 +255,8 @@ impl Default for Params {
 fn eq_filters(p: &Params, sr: f64) -> [Biquad; EQN] {
     let q = clampf(p.q, 0.2, 20.0);
     let mut f = [Biquad::default(); EQN];
-    // 0、1：两级高通，合起来 24 dB/oct（截图上 B1 是 High Pass）。
     f[0] = Biquad::highpass(sr, p.hp_hz, 0.7071);
     f[1] = Biquad::highpass(sr, p.hp_hz, 0.7071);
-    // 2：B1 的低架，gain = B1 的增益（B1 的高通与它串起来就是截图那条低频爬升）。
     f[2] = Biquad::lowshelf(sr, BAND_HZ[0], p.gains[0]);
     // 3..8：B2..B7。
     for k in 1..7 {

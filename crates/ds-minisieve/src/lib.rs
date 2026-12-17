@@ -23,10 +23,8 @@
 //!
 //! DSP 内联在本 crate 的 [`dsp`] 模块里（`crates/ds-dsp` 不动）。
 //!
-//! 界面换成 `ds-kit` 的编辑器，外观照 EPSM 参考截图 `DS FILTER/…Choongtai Sieve`：深蓝灰面板、
 //! 石板灰的示波井、黄绿色（lime）强调色。井里画频响曲线（对数频率网格 + 折线，按 Type / Cutoff /
 //! Q / Gain / Slope 现算），下面三个旋钮（CUTOFF / Q / GAIN），最底两排是 Type 与 Slope 的横向
-//! 分段按钮，选中的一档用 lime 填底（这和截图里的按钮条一致）。
 
 pub mod dsp;
 
@@ -73,7 +71,6 @@ const SETTINGS: [Setting; 5] = [
 ];
 
 /// 面板 420×256（和这一族其它插件同一个尺寸）。卡片留空：深色外框、标题、示波井全由
-/// [`backdrop`] 与 [`paint`] 自己画，好让深蓝灰底整片露出来（截图里也是一整块面板）。
 const SIZE: (u32, u32) = (420, 256);
 
 /// 频响井：上沿在标题下面，宽 392、高 92，左右各留 14。
@@ -103,7 +100,6 @@ const LABELS: [(f32, f32, &'static str); 3] =
     [(KNOB_CUTOFF, 130.0, "CUTOFF"), (KNOB_Q, 130.0, "Q"), (KNOB_GAIN, 130.0, "GAIN")];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照 Choongtai Sieve 截图：深蓝灰面板 + 石板灰井 + lime 强调色）
 
 const PANEL_TOP: Color = Color::rgb(0x272F38);
 const PANEL_BOTTOM: Color = Color::rgb(0x1D242B);
@@ -158,7 +154,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
     c.fill_rect(Rect::new(0.0, 0.0, panel.w, 30.0), HEADER);
     c.fill_rect(Rect::new(0.0, 30.0, panel.w, 1.0), ACCENT.with_alpha(70));
-    // 机身：一块比外框略亮的圆角面板，井和旋钮都落在它上面（截图里的卡片就是这个层次）。
     let body = Rect::new(8.0, 31.0, panel.w - 16.0, panel.h - 43.0);
     c.fill_rrect(body, 8.0, BODY_FILL);
     c.stroke_rrect(body.inset(0.5), 8.0, 1.0, BODY_LINE);
@@ -241,14 +236,12 @@ fn parse(setting: usize, s: &str) -> Option<i32> {
 // ---------------------------------------------------------------------------------------------------------------
 // 频响曲线：按 RBJ 二阶系数现算，再把级数乘上去
 
-/// 画图用的采样率（编辑器里的曲线只是示意，与宿主实际采样率无关；48 kHz 和截图里的网格最接近）。
 const PLOT_RATE: f64 = 48_000.0;
 
 /// 图上频率的下限 / 上限（Hz）。
 const PLOT_MIN_HZ: f32 = 20.0;
 const PLOT_MAX_HZ: f32 = 20_000.0;
 
-/// 网格竖线所在的频率（对数轴上每十倍频程十条，和截图里的密网格一样）。
 const GRID_HZ: [f32; 21] = [
     20.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0, 200.0, 300.0, 400.0, 500.0, 600.0, 800.0, 1000.0, 2000.0,
     3000.0, 4000.0, 5000.0, 6000.0, 8000.0, 10_000.0,
@@ -335,7 +328,6 @@ fn response_db(v: &[i32], f: f64) -> f64 {
     biquad_db(kind, f0, q, gain, f) * levels as f64
 }
 
-/// 井里的 dB 上下限：曲线超出就贴着边画（截图里 48 dB 的低通也是这样平平地压在底线上）。
 const PLOT_DB: f32 = 18.0;
 
 /// 把 dB 换成井里的纵坐标（0 dB 在中间）。
@@ -363,7 +355,6 @@ fn grid(c: &mut Canvas, well: Rect) {
     }
 }
 
-/// 画一条带微弱外发光（截图里曲线有一圈柔光）的折线。
 fn glow_curve(c: &mut Canvas, pts: &[(f32, f32)]) {
     c.polyline(pts, 4.0, CURVE.with_alpha(45));
     c.polyline(pts, 1.6, CURVE);
@@ -394,7 +385,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     let cx = freq_x(WELL, f0).round();
     c.fill_rect(Rect::new(cx, WELL.y + 6.0, 1.0, WELL.h - 12.0), ACCENT.with_alpha(70));
 
-    // dB 刻度（+12 / 0 / -12），画在井的左边；频率刻度留给网格线（截图里的井也不写数字）。
     for (db, s) in [(12.0f32, "+12"), (0.0, "0"), (-12.0, "-12")] {
         c.text(SMALL, WELL.x + 6.0, db_y(WELL, db) - 11.0, FAINT.with_alpha(180), s);
     }

@@ -10,11 +10,10 @@ use crate::content::install;
 use crate::ui::views::main_menu::{
     SOUNDS_DOWNLOAD_TAG, SOUNDS_REMOVE_TAG, sounds_download_question,
 };
-use crate::ui::views::{MenuTab, Nav, Overlay};
+use crate::ui::views::{Nav, Overlay};
 use crate::update;
 
-/// The news of a newer release, and the sound library's download's end.
-const NEWS_TAG: &str = "update_news";
+/// The sound library's download's end.
 const SOUNDS_TAG: &str = "update_sounds";
 
 impl HoneydewApp {
@@ -71,14 +70,11 @@ impl HoneydewApp {
     pub(super) fn download_sounds(&mut self) {
         update::download_sounds();
         (self.files)
-            .flash("Downloading the sound library...\nMain menu > UPDATES shows how far it is.");
+            .flash("Downloading the sound library...\nMain menu > ABOUT shows how far it is.");
     }
 
     pub(super) fn updates(&mut self) {
         update::allow_mobile_data(self.settings.sounds_mobile_data);
-        if self.nav.take_answer(NEWS_TAG) == Some(true) {
-            self.navigate(Nav::Open(Overlay::MainMenu(MenuTab::Updates)));
-        }
         if self.nav.take_answer(SOUNDS_DOWNLOAD_TAG) == Some(true) {
             self.download_sounds();
         }
@@ -100,18 +96,9 @@ impl HoneydewApp {
                 vec!["The sound library could not be downloaded.".into(), why]
             }
             _ => match self.settings.check_updates.then(update::announce).flatten() {
-                Some(version) => {
-                    let line = format!("{} {version} is available.", crate::APP_NAME);
-                    let confirm = Some(("Show".into(), "Later".into()));
-                    let tag = NEWS_TAG;
-                    let extra = None;
-                    let lines = vec![line];
-                    self.navigate(Nav::Open(Overlay::Message {
-                        tag,
-                        lines,
-                        confirm,
-                        extra,
-                    }));
+                Some(_) => {
+                    // The new-version dialog: Repository / Ignore / View.
+                    self.navigate(Nav::Open(Overlay::UpdateFound));
                     return;
                 }
                 None => return,

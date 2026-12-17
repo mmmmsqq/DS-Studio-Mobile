@@ -1,10 +1,9 @@
-//! DS Auto-Tune EFX：DS Studio 的实时变调 + 效果架，照 EPSM「Choongtai Auto-Tune EFX」截图排的页面。
 //!
 //! 18 个参数，DSP 在本 crate 内：交叉淡化的变调器（移调半音，Retune Speed 是平滑速度，Humanize 是抖动，
 //! Mix 干湿），共振峰 / 喉音（两个高架滤波），效果架（合唱 / 延迟 / 混响 / 过载）+ EFX Gain。
 //!
-//! 页面 840×560（深色 + 青色）：顶部 "DS AUTO-TUNE EFX" 字标 + INPUT TYPE / KEY / SCALE 下拉条 + FORMANT /
-//! AUTO KEY 按钮 + MIX 旋钮；中间左 RETUNE SPEED 大旋钮、中 AUTO-TUNE 刻度盘（-100..+100）、右 HUMANIZE
+//! 页面 840×560（深色 + 青色）：顶部 "DS PITCH FX" 字标 + INPUT TYPE / KEY / SCALE 下拉条 + FORMANT /
+//! AUTO KEY 按钮 + MIX 旋钮；中间左 RETUNE SPEED 大旋钮、中 PITCH 刻度盘（-100..+100）、右 HUMANIZE
 //! 大旋钮；右侧 PATCHES 列表（10 个）+ EFFECTS 四个效果槽；底部 4 个效果旋钮 + PITCH / THROAT + 键盘。
 //!
 //! 参数顺序固定：retune, input_type, key, formant, auto_key, mix, humanize, trigger, motion, auto_efx,
@@ -72,15 +71,15 @@ const CARDS: [Card; 1] = [Card { x0: 560.0, x1: 820.0, y0: 6.0, y1: 42.0, headin
 
 const BAR_Y: [f32; 3] = [64.0, 92.0, 120.0];
 
-const RETUNE_CX: f32 = 150.0;
+const RETUNE_CX: f32 = 510.0;
 const DIAL_CX: f32 = 330.0;
-const HUMANIZE_CX: f32 = 510.0;
+const HUMANIZE_CX: f32 = 150.0;
 const BIG_CY: f32 = 260.0;
 const BIG_R: f32 = 40.0;
 
 const CONTROLS: [Control; 18] = [
     Control::Knob { id: "retune", cx: RETUNE_CX, cy: BIG_CY, r: BIG_R, caption: "RETUNE", bipolar: false },
-    Control::Knob { id: "pitch", cx: DIAL_CX, cy: BIG_CY, r: 46.0, caption: "AUTO-TUNE", bipolar: true },
+    Control::Knob { id: "pitch", cx: DIAL_CX, cy: BIG_CY, r: 46.0, caption: "PITCH", bipolar: true },
     Control::Knob { id: "humanize", cx: HUMANIZE_CX, cy: BIG_CY, r: BIG_R, caption: "HUMANIZE", bipolar: false },
     Control::Knob { id: "mix", cx: 660.0, cy: 120.0, r: 22.0, caption: "MIX", bipolar: false },
     Control::Knob { id: "formant", cx: 720.0, cy: 120.0, r: 18.0, caption: "FORMANT", bipolar: false },
@@ -102,14 +101,14 @@ const CONTROLS: [Control; 18] = [
 // ---------------------------------------------------------------------------------------------------------------
 // 配色
 
-const PANEL_TOP: Color = Color::rgb(0x142026);
-const PANEL_BOTTOM: Color = Color::rgb(0x0A1014);
-const HEAD_LINE: Color = Color::rgb(0x24343C);
-const ACCENT: Color = Color::rgb(0x37C8C0);
-const INK: Color = Color::rgb(0xE0EBE9);
-const DIM: Color = Color::rgb(0x7E9690);
-const WELL_BG: Color = Color::rgb(0x0C1418);
-const WELL_LINE: Color = Color::rgb(0x24343C);
+const PANEL_TOP: Color = Color::rgb(0xD8E5EC);
+const PANEL_BOTTOM: Color = Color::rgb(0xEBF1F5);
+const HEAD_LINE: Color = Color::rgb(0xC2D3DC);
+const ACCENT: Color = Color::rgb(0x31CEC5);
+const INK: Color = Color::rgb(0x141F1D);
+const DIM: Color = Color::rgb(0x68827B);
+const WELL_BG: Color = Color::rgb(0xE7EFF3);
+const WELL_LINE: Color = Color::rgb(0xC2D3DC);
 
 const TITLE: Font = Font::new(24).bold();
 const GROUP: Font = Font::new(13).bold();
@@ -442,7 +441,6 @@ fn centered(c: &mut Canvas, f: Font, cx: f32, y: f32, col: Color, s: &str) {
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     let get = |k: usize| v.get(k).copied().unwrap_or(0);
 
-    c.text(TITLE, 20.0, 12.0, ACCENT, "DS AUTO-TUNE EFX");
 
     c.text(TINY, 20.0, BAR_Y[0], DIM, "INPUT");
     c.text(TINY, 20.0, BAR_Y[1], DIM, "KEY");
@@ -467,7 +465,7 @@ fn draw_keys(c: &mut Canvas) {
     for oct in 0..2 {
         for &off in white.iter() {
             let _midi = 48 + oct * 12 + off;
-            c.fill_rect(Rect::new(x, y0, kw - 2.0, y1 - y0), Color::rgb(0xE0EBE9));
+            c.fill_rect(Rect::new(x, y0, kw - 2.0, y1 - y0), Color::rgb(0x141F1D));
             x += kw;
         }
     }
@@ -477,7 +475,7 @@ fn draw_keys(c: &mut Canvas) {
             if off != 0 && off != 5 {
                 let bw = kw * 0.6;
                 let bx = x - bw / 2.0;
-                c.fill_rect(Rect::new(bx, y0, bw, (y1 - y0) * 0.6), Color::rgb(0x0A1014));
+                c.fill_rect(Rect::new(bx, y0, bw, (y1 - y0) * 0.6), Color::rgb(0xEBF1F5));
             }
             x += kw;
         }
@@ -515,8 +513,8 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Auto-Tune EFX",
-    word: "AUTO-TUNE EFX",
+    name: "DS Pitch FX",
+    word: "PITCH FX",
     about: "DS Studio's real-time pitch correction and EFX",
     settings: &SETTINGS,
     version: None,

@@ -1,4 +1,4 @@
-//! DS Soundgoodizer：用 `ds-kit` 重写的一键提亮 / 加厚增强器（FL Soundgoodizer 风格）。
+//! DS Sweetener：用 `ds-kit` 重写的一键提亮 / 加厚增强器（FL Soundgoodizer 风格）。
 //!
 //! 三个参数没变：Amount 决定低频搁架提升与中高频激励的深度，Mode 改变低频分频点与高频混合比例，
 //! Output 控制最终电平。DSP 内联在本 crate 的 [`dsp`] 模块里，不依赖 `ds-dsp`。
@@ -35,7 +35,7 @@ const SETTINGS: [Setting; 3] = [
 const SIZE: (u32, u32) = (420, 256);
 
 const CARDS: [Card; 1] =
-    [Card { x0: 8.0, x1: 412.0, y0: 28.0, y1: 244.0, heading: "SOUNDGOODIZER" }];
+    [Card { x0: 8.0, x1: 412.0, y0: 28.0, y1: 244.0, heading: "SWEETENER" }];
 
 /// 左 Amount 大旋钮，中 Mode 四档，右 Output 旋钮。
 const CONTROLS: [Control; 3] = [
@@ -70,8 +70,8 @@ const TITLE: Font = Font::new(10).bold();
 const TICKS: Font = Font::new(8);
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Soundgoodizer",
-    word: "SOUNDGOODIZER",
+    name: "DS Sweetener",
+    word: "SWEETENER",
     about: "DS Studio's one-knob enhancer",
     settings: &SETTINGS,
     version: None,
@@ -261,7 +261,7 @@ mod tests {
                     assert_eq!(names.len(), 4);
                     assert_eq!(*names, &MODE_NAMES[..]);
                 }
-                _ => panic!("DS Soundgoodizer 只应有旋钮和档位控件"),
+                _ => panic!("DS Sweetener 只应有旋钮和档位控件"),
             }
         }
         for setting in SPEC.settings {

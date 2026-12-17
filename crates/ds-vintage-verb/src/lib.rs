@@ -1,9 +1,8 @@
-//! DS VintageVerb：DS Studio 的老式板式混响，照 Valhalla VintageVerb 4.0.0 截图排的页面。
 //!
 //! 17 个参数，DSP 在 [`dsp`]（`VintageVerb`）：预延迟 → 低切 → 梳状早反射 → 全通晚反射 → 早/晚混合 →
 //! 阻尼低通 → 低架 → 高架 → 干湿。Attack 是早反射起音，Mode 换反馈区间与全通长度，Color 换阻尼/调制。
 //!
-//! 页面 840×560（红黑面板）：左上 "DS VintageVerb" 字标 + 右上 "Version 4.0.0"；左列 MIX / PREDELAY 两个
+//! 页面 840×560（红黑面板）：左上 "DS Vintage Reverb" 字标 + 右上 "Version 4.0.0"；左列 MIX / PREDELAY 两个
 //! 旋钮；中间大 DECAY 同心环（显示 RT60 秒数）；右侧 5 列参数区：DAMPING（HighFreq / HighShelf / BassFreq /
 //! BassMult）、SHAPE（Size / Attack）、DIFF（Early / Late）、MOD（Rate / Depth）、EQ（HighCut / LowCut）；
 //! 底部三行下拉条：MODE [Concert Hall]、COLOR [1970s]、PRESETS [Default] + 一行描述 + BYPASS。
@@ -75,13 +74,13 @@ const CARDS: [Card; 1] = [Card { x0: 520.0, x1: 820.0, y0: 6.0, y1: 42.0, headin
 const BAR_Y: [f32; 3] = [486.0, 512.0, 538.0];
 
 /// 左列两个大旋钮（MIX / PREDELAY）。
-const LEFT_X: f32 = 120.0;
+const LEFT_X: f32 = 720.0;
 /// 中间大 DECAY 环。
-const DECAY_CX: f32 = 330.0;
+const DECAY_CX: f32 = 510.0;
 const DECAY_CY: f32 = 260.0;
 const DECAY_R: f32 = 92.0;
 /// 右侧 5 列参数区：每列 2~4 个旋钮。
-const COLS_X: [f32; 5] = [520.0, 600.0, 680.0, 760.0, 820.0];
+const COLS_X: [f32; 5] = [320.0, 240.0, 160.0, 80.0, 20.0];
 
 const CONTROLS: [Control; 17] = [
     Control::Knob { id: "mix", cx: LEFT_X, cy: 140.0, r: 30.0, caption: "MIX", bipolar: false },
@@ -113,18 +112,17 @@ const COL_HEADINGS: [(f32, &str); 5] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：照 Valhalla VintageVerb 截图——暗红/黑渐变 + 橙红强调。
 
-const PANEL_TOP: Color = Color::rgb(0x2B1414);
-const PANEL_BOTTOM: Color = Color::rgb(0x120808);
-const HEAD_LINE: Color = Color::rgb(0x4A2020);
-const ACCENT: Color = Color::rgb(0xE05A3C);
-const ACCENT_DIM: Color = Color::rgb(0x8A3020);
-const INK: Color = Color::rgb(0xE8DCD4);
-const DIM: Color = Color::rgb(0x9C8478);
-const WELL_BG: Color = Color::rgb(0x1A0C0C);
-const WELL_LINE: Color = Color::rgb(0x3A1E1A);
-const GOLD: Color = Color::rgb(0xE0A03C);
+const PANEL_TOP: Color = Color::rgb(0xECD3D3);
+const PANEL_BOTTOM: Color = Color::rgb(0xF7EDED);
+const HEAD_LINE: Color = Color::rgb(0xE1B3B3);
+const ACCENT: Color = Color::rgb(0xCA3918);
+const ACCENT_DIM: Color = Color::rgb(0xE38271);
+const INK: Color = Color::rgb(0x2C1F16);
+const DIM: Color = Color::rgb(0x886F62);
+const WELL_BG: Color = Color::rgb(0xF4E4E4);
+const WELL_LINE: Color = Color::rgb(0xE6C8C4);
+const GOLD: Color = Color::rgb(0xCA8418);
 
 const TITLE: Font = Font::new(24).bold();
 const GROUP: Font = Font::new(13).bold();
@@ -228,7 +226,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     let get = |k: usize| v.get(k).copied().unwrap_or(0);
 
     // 字标 + 版本
-    c.text(TITLE, 20.0, 12.0, INK, "DS VintageVerb");
     c.text_right(TINY, 820.0, 12.0, DIM, "Version 4.0.0");
 
     // 大 DECAY 环：RT60 秒数 + 标签
@@ -254,7 +251,7 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     bar(c, BAR_Y[2], "PRESETS", "Default");
 
     // 底部描述行
-    c.text(TINY, 20.0, 470.0, DIM, "VintageVerb 4.0.0 · 17 parameters");
+    c.text(TINY, 20.0, 470.0, DIM, "Vintage Reverb · 17 parameters");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -299,8 +296,8 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS VintageVerb",
-    word: "VINTAGEVERB",
+    name: "DS Vintage Reverb",
+    word: "VINTAGE REVERB",
     about: "DS Studio's vintage plate reverb",
     settings: &SETTINGS,
     version: None,

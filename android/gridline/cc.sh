@@ -6,6 +6,9 @@ case $f in /*) ;; *) f=$SRC/$f ;; esac
 o=$OBJ/$(echo "$f" | sed "s|^$SRC/||; s|/|_|g").o
 [ -f "$o" ] && [ "$o" -nt "$f" ] && exit 0
 case $f in
+  *third_party/lua/src/*.c) exec "$CXX" -x c++ -std=c++17 -O1 -fPIC -ffunction-sections -fdata-sections -DANDROID \
+       ${EXTRA_INC:-} -DLUA_USER_H='"gridline_lua_user.h"' -I"$SRC/third_party/lua/src" -I"$SRC/third_party/lua" \
+       -I"$SRC/third_party" -isystem "$SRC/third_party/ara" -c "$f" -o "$o" ;;
   *.c) exec "$CC" -O1 -fPIC -ffunction-sections -fdata-sections -DANDROID ${EXTRA_INC:-} \
        -I"$SRC/third_party/lua/src" -I"$SRC/third_party" -isystem "$SRC/third_party/ara" -c "$f" -o "$o" ;;
   *.s|*.S) exec "$CC" -c "$f" -o "$o" ;;

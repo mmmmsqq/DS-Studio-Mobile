@@ -765,18 +765,18 @@ void s2Voicing(Ctx& c, float x, float y, float w, float h) {
 // ================================================================== the page
 void drawSerum2Stage(Ctx& c) {
   const float top = 50.f, cardH = 352.f;
-  {  // the module cards: SUB | OSC A/B/C | NOISE | FILTER 1/2
-    s2SubCard(c, 2.f, top, 77.f, cardH);
-    for (int o = 0; o < kOscs; ++o) s2OscCard(c, o, 82.f + o * 291.f, top, 288.f, cardH);
-    s2NoiseCard(c, 955.f, top, 105.f, cardH);
-    s2FilterCard(c, 0, 1063.f, top, 106.f, cardH);
-    s2FilterCard(c, 1, 1172.f, top, 106.f, cardH);
+  {  // the module cards, mirrored: FILTER 1/2 | NOISE | OSC C/B/A | SUB (DS Studio layout)
+    s2FilterCard(c, 1, 0.f, top, 106.f, cardH);
+    s2FilterCard(c, 0, 109.f, top, 106.f, cardH);
+    s2NoiseCard(c, 218.f, top, 105.f, cardH);
+    for (int o = 0; o < kOscs; ++o) s2OscCard(c, o, 908.f - o * 291.f, top, 288.f, cardH);
+    s2SubCard(c, 1199.f, top, 77.f, cardH);
   }
-  {  // macros, envelope, LFO, VELO / NOTE
-    s2Macros(c, 2.f, 410.f, 174.f, 252.f);
-    s2EnvPanel(c, 180.f, 410.f, 376.f, 252.f);
-    s2LfoPanel(c, 560.f, 410.f, 554.f, 252.f);
-    s2VeloNote(c, 1118.f, 410.f, 160.f, 152.f);
+  {  // VELO / NOTE, LFO, envelope, macros, mirrored (VOICING stays at the right)
+    s2VeloNote(c, 0.f, 410.f, 160.f, 152.f);
+    s2LfoPanel(c, 164.f, 410.f, 554.f, 252.f);
+    s2EnvPanel(c, 722.f, 410.f, 376.f, 252.f);
+    s2Macros(c, 1102.f, 410.f, 174.f, 252.f);
     s2Voicing(c, 1118.f, 566.f, 160.f, 230.f);
   }
   {  // clip, arp, keyboard (to the window bottom: the old play bar is hidden on this page)

@@ -33,7 +33,7 @@ pub const NOTES_VERSION: &str = env!("CARGO_PKG_VERSION");
 const NOTES: &str = include_str!("../../../RELEASE_NOTES.md");
 
 // Sizes in U.
-const WIDTH: f32 = 12.0;
+const WIDTH: f32 = 18.0;
 const SIDE_ROOM: f32 = 2.5;
 const PAD: f32 = 0.8;
 const RADIUS: f32 = 0.4;
@@ -66,7 +66,9 @@ pub fn due(seen: &str) -> bool {
             .map(|p| p.trim().parse().unwrap_or(0))
             .collect()
     };
-    seen.trim().is_empty() || parts(seen) < parts(NOTES_VERSION)
+    seen.trim().is_empty()
+        || parts(seen) < parts(NOTES_VERSION)
+        || (parts(seen) == parts(NOTES_VERSION) && seen.trim() < NOTES_VERSION)
 }
 
 /// `a` mixed into `b` by `t`.

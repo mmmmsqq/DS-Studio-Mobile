@@ -1,7 +1,5 @@
 //! DS Band Delay：DS Studio Mobile 的「分频延迟」。DSP 在本 crate 的 [`dsp`]，不碰 `crates/ds-dsp`。
 //!
-//! 界面照参考图里的原版 **Choongtai Band Delay**（Gridline port）重画：炭灰面板、左上角暖黄标题、
-//! 一块大的频段井、井下一排 BAND / SHAPE 档位按钮、最底下一排深色旋钮。原版有 24 个参数、8 个预设，
 //! 这里只留最显眼的 8 个旋钮和两条档位（10 个可操作控件），既保住原有 5 个参数，又补齐了
 //! DRY / SMOOTH / SPLIT / MORPH / LOW CUT，并让 MORPH 同时控制高段延迟时间与立体声展开。
 //!
@@ -30,10 +28,8 @@ const MORPH: usize = 7;
 const LOW_CUT: usize = 8;
 const SHAPE: usize = 9;
 
-/// Band 的三档名字：0 = Low、1 = High、2 = Both（图里 BANK A/B/>B 的位置）。
 const BAND_NAMES: [&str; 3] = ["LOW", "HIGH", "BOTH"];
 
-/// Shape 的五档名字：0 = Flat、1 = Rise、2 = Fall、3 = Wave、4 = Random（图里右下那排曲线档）。
 const SHAPE_NAMES: [&str; 5] = ["FLAT", "RISE", "FALL", "WAVE", "RND"];
 
 /// 十个设置：延迟（毫秒）、反馈（%）、分频点（Hz）、频段（0..2）、干湿比（%）、干声增益（%）、
@@ -64,7 +60,6 @@ const WELL: Rect = Rect::new(12.0, 48.0, 396.0, 98.0);
 const F_LOW: f32 = 64.0;
 const F_HIGH: f32 = 16_000.0;
 
-/// 档位条：与图里 BANK / FLAT..RND 那排一样贴着井的下沿。
 const SEG_Y: f32 = 154.0;
 const SEG_H: f32 = 18.0;
 
@@ -73,7 +68,6 @@ const KNOB_R: f32 = 15.0;
 const KNOB_Y: f32 = 201.0;
 const KNOB_X: [f32; 8] = [32.0, 82.0, 132.0, 182.0, 232.0, 282.0, 332.0, 382.0];
 
-/// 旋钮名字与它所控制的参数：顺序照参考图（DRY / TIME / FEEDBACK / SMOOTH / … / WET），
 /// 中间插进本插件必须有的 SPLIT。
 const KNOB_KEYS: [usize; 8] = [DRY, TIME, FEEDBACK, SMOOTH, SPLIT, MORPH, LOW_CUT, MIX];
 const KNOB_NAMES: [&str; 8] = ["DRY", "TIME", "FEEDBACK", "SMOOTH", "SPLIT", "MORPH", "LOW CUT", "WET"];
@@ -93,7 +87,6 @@ const CONTROLS: [Control; 10] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：参考图里的炭灰面板 + 暖黄强调色
 
 /// 面板底色：几乎中性的深炭灰，带一点点蓝。
 const PANEL_TOP: Color = Color::rgb(0x26282D);
@@ -110,7 +103,6 @@ const CHIP: Color = Color::rgb(0x333640);
 const CHIP_ON: Color = Color::rgb(0x3E424D);
 const CHIP_LINE: Color = Color::rgb(0x444853);
 const CHIP_ON_LINE: Color = Color::rgb(0x5A5F6B);
-/// 强调色：参考图标题的暖黄。
 const ACCENT: Color = Color::rgb(0xD8D67C);
 /// 低段 / 高段：暖黄与钢蓝，选中时亮、没选中时暗。
 const LOW_BAND: Color = Color::rgb(0xD8D67C);
@@ -307,7 +299,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
 }
 
-/// `Spec::paint`：整块面板重画一遍——标题带、频段井、BAND / SHAPE 档位条、八个深色旋钮与页脚。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let panel = Rect::new(0.0, 0.0, SIZE.0 as f32, SIZE.1 as f32);
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
@@ -335,7 +326,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     c.text_center(F_MICRO, Rect::new(390.0, 0.0, 11.0, 7.0), FAINT, "IN");
     c.text_center(F_MICRO, Rect::new(400.0, 0.0, 11.0, 7.0), FAINT, "OUT");
 
-    // 井上沿的一行小标：照参考图的 `TIME · BANK A · MORPH`，右边补上分频读数。
     c.text(F_SECTION, 12.0, 37.0, DIM, "TIME · BANK A · MORPH");
     c.text_right(F_SECTION, 408.0, 37.0, FAINT, &format!("SPLIT {split_text} · LR4"));
 
@@ -357,7 +347,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     // 分频点：一道虚线加频率小字。
     split_mark(c, plot, split as f32);
 
-    // MORPH 曲线：Rise 是从左下到右上的斜线（参考图那条），Flat / Fall / Wave / Rnd 换斜率或波形。
     morph_curve(c, plot, morph as f32, shape as i32);
 
     // 井底：左边低 / 高段图例，右边一行读数。
@@ -397,7 +386,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     c.text_right(F_TINY, 408.0, 243.0, FAINT, "DS STUDIO · BAND DELAY");
 }
 
-/// 井里的网格：三条竖线、两条横线（参考图的井是稀疏的细网格）。
 fn draw_grid(c: &mut Canvas, plot: Rect) {
     for i in 1..4 {
         let x = (plot.x + plot.w * i as f32 / 4.0).round();
@@ -457,7 +445,6 @@ fn split_mark(c: &mut Canvas, plot: Rect, split: f32) {
     c.text(F_TINY, tx, plot.y + 2.0, ACCENT.with_alpha(200), &label);
 }
 
-/// MORPH 曲线：参考图里最显眼的那条斜线。`Rise` 是左下→右上；`Flat` 放平；`Fall` 反过来；
 /// `Wave` 是一条起伏的线；`Rnd` 是固定台阶。幅度随 MORPH 增大。
 fn morph_curve(c: &mut Canvas, plot: Rect, morph: f32, shape: i32) {
     let m = (morph / 100.0).clamp(0.0, 1.0);
@@ -507,7 +494,6 @@ fn meter(c: &mut Canvas, x: f32, y: f32, w: f32, h: f32, db: f32, color: Color) 
     c.stroke_rrect(r.inset(-0.5), 1.0, 1.0, HEAD_LINE);
 }
 
-/// 一块分段按钮：参考图的方角深灰小块，选中的那格亮一档并在底部压一道暖黄。
 fn chip(c: &mut Canvas, r: Rect, name: &str, on: bool) {
     c.fill_rrect(r, 3.0, if on { CHIP_ON } else { CHIP });
     c.stroke_rrect(r.inset(0.5), 3.0, 1.0, if on { CHIP_ON_LINE } else { CHIP_LINE });

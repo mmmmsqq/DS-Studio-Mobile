@@ -1,4 +1,3 @@
-//! DS ShaperBox：照 EPSM「Choongtai ShaperBox」的截图排的页面（Gridline 移植样子：灰面板、8 个旋钮两行、
 //! 顶部预设框、底部 "8 parameters · 7 presets"）。
 //!
 //! 8 个参数：Volume slot（4 个形状槽）、Time slot（Off / 1/4 / 1/8 / 1/16 的切片重放）、Volume mix、
@@ -33,14 +32,11 @@ const VOL_SLOT_NAMES: [&str; 4] = ["Slot 1", "Slot 2", "Slot 3", "Slot 4"];
 const TIME_SLOT_NAMES: [&str; 4] = ["Off", "1/4", "1/8", "1/16"];
 const FILTER_NAMES: [&str; 4] = ["Off", "Lowpass", "Highpass", "Bandpass"];
 
-/// 面板 840×600（截图比例约 1.4:1）。
 const SIZE: (u32, u32) = (840, 600);
 
-/// 顶部一条窄卡片：预设按钮（照截图顶上的预设框）。
 const CARDS: [Card; 1] = [Card { x0: 230.0, x1: 560.0, y0: 12.0, y1: 46.0, heading: "" }];
 
-/// 2 行 4 列旋钮（截图里的大旋钮）。
-const KNOB_X: [f32; 4] = [180.0, 340.0, 500.0, 660.0];
+const KNOB_X: [f32; 4] = [660.0, 500.0, 340.0, 180.0];
 const KNOB_Y: [f32; 2] = [240.0, 430.0];
 const KNOB_R: f32 = 34.0;
 
@@ -55,7 +51,6 @@ const CONTROLS: [Control; 8] = [
     Control::Knob { id: "mix", cx: KNOB_X[3], cy: KNOB_Y[1], r: KNOB_R, caption: "", bipolar: false },
 ];
 
-/// 旋钮名字（截图里名字在旋钮上面）。
 const LABELS: [(f32, f32, &'static str); 8] = [
     (KNOB_X[0], 190.0, "Volume slot"),
     (KNOB_X[1], 190.0, "Time slot"),
@@ -67,7 +62,6 @@ const LABELS: [(f32, f32, &'static str); 8] = [
     (KNOB_X[3], 380.0, "Mix"),
 ];
 
-/// 7 个预设（截图写着 7 presets）：名字 + 8 个整数。
 const PRESETS: &[(&str, &[i32])] = &[
     ("Gate Chopper", &[0, 0, 1000, 1000, 0, 12000, 0, 1000]),
     ("Half Gate", &[0, 1, 1000, 0, 0, 12000, 0, 1000]),
@@ -79,15 +73,14 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 // ---------------------------------------------------------------------------
-// 配色：照截图——中灰面板、浅灰字、深灰旋钮、高亮黄（选中/旋钮弧）。
 
-const PANEL_TOP: Color = Color::rgb(0x3E3E40);
-const PANEL_BOTTOM: Color = Color::rgb(0x353537);
-const HEAD_LINE: Color = Color::rgb(0x505052);
-const ACCENT: Color = Color::rgb(0xE8D44A);
-const ACCENT_DIM: Color = Color::rgb(0x8A7F2A);
-const INK: Color = Color::rgb(0xE6E6E6);
-const DIM: Color = Color::rgb(0x9A9A9C);
+const PANEL_TOP: Color = Color::rgb(0xBFBFC1);
+const PANEL_BOTTOM: Color = Color::rgb(0xC8C8CA);
+const HEAD_LINE: Color = Color::rgb(0xADADAF);
+const ACCENT: Color = Color::rgb(0xBBA611);
+const ACCENT_DIM: Color = Color::rgb(0xD9CD71);
+const INK: Color = Color::rgb(0x191919);
+const DIM: Color = Color::rgb(0x636365);
 
 const TITLE: Font = Font::new(30).bold();
 const SUB: Font = Font::new(15);
@@ -272,13 +265,12 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
 }
 
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
-    c.text(TITLE, 22.0, 12.0, INK, "ShaperBox");
     c.text(SUB, 22.0, 50.0, DIM, "Gridline port · GPL-3.0");
     // 顶右：IN/OUT 小指示
     for (i, name) in ["IN", "OUT"].iter().enumerate() {
         let y = 18.0 + i as f32 * 16.0;
         c.text(TINY, 640.0, y, DIM, name);
-        c.fill_rrect(Rect::new(672.0, y + 3.0, 90.0, 8.0), 3.0, Color::rgb(0x2A2A2C));
+        c.fill_rrect(Rect::new(672.0, y + 3.0, 90.0, 8.0), 3.0, Color::rgb(0xD3D3D5));
     }
     // 底：参数与预设数
     c.text(TINY, 22.0, 560.0, DIM, &format!("{} parameters · {} presets", SETTINGS.len(), PRESETS.len()));
@@ -306,9 +298,9 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS ShaperBox",
-    word: "SHAPERBOX",
-    about: "DS Studio's ShaperBox shaper",
+    name: "DS Time Shaper",
+    word: "TIME SHAPER",
+    about: "DS Studio's time shaper",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -339,7 +331,7 @@ pub struct DsShaperBoxKind;
 impl Kind for DsShaperBoxKind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-shaperbox";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's ShaperBox volume/time/filter shaper";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's volume/time/filter shaper";
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::AudioEffect,
         ClapFeature::Tremolo,

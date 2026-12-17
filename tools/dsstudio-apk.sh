@@ -30,6 +30,14 @@ fi
 out_dir=${DSSTUDIO_OUT_DIR:-/sdcard/Download/DSH-Go}
 aap_libs=${DSSTUDIO_AAP_LIBS:-"$PWD/android/aap/prebuilt"}
 
+# 版本号：Cargo.toml（含预发布后缀，如 1.0.0-beta）。底包 APK 的 manifest 带着自己的 versionName，
+# 打包时把它改成这个版本（否则安装器/系统显示旧版本 0.5.6）。
+version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+: "${version:?Cargo.toml has no version}"
+major=${version%%.*}; rest=${version#*.}; minor=${rest%%.*}; patch=${rest#*.}; patch=${patch%%-*}
+version_code=$((major * 1000000 + minor * 1000 + patch))
+echo "==> 版本 $version ($version_code)"
+
 echo "==> 编译 arm64 release 库"
 cargo build --release --target aarch64-linux-android --lib
 
@@ -38,6 +46,8 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/lib/arm64-v8a"
 cp target/aarch64-linux-android/release/libhoneydew.so "$work/lib/arm64-v8a/libhoneydew.so"
 cp "$base" "$work/app.apk"
+echo "==> 写入版本号到 manifest"
+python3 "$PWD/tools/apk_version.py" "$work/app.apk" "$version" "$version_code"
 
 echo "==> 替换 lib/arm64-v8a/libhoneydew.so（保持 Stored）"
 (cd "$work" && zip -0 -q app.apk lib/arm64-v8a/libhoneydew.so)

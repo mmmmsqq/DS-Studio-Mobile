@@ -1,4 +1,4 @@
-//! DS Pultec：DS Studio 的 Pultec 风格程序 EQ（EQP-1A 式的低频 / 高频搁架）。
+//! DS Passive EQ：DS Studio 的 Pultec 风格程序 EQ（EQP-1A 式的低频 / 高频搁架）。
 //!
 //! 十二个参数分四处，和面板上的位置一致：LOW FREQUENCY（Low Boost / Low Atten 两只大旋钮 + 四档频点
 //! 20/30/60/100 Hz）、HIGH FREQUENCY（High Boost / High Atten 两只大旋钮 + 中间小一号的 Bandwidth（Q）+ 提升七档
@@ -14,7 +14,6 @@
 //! 外观照 Pultec EQP-1A 的米色面板：米色渐变（`#E4D6B4`→`#CDBB94`）、60 px 深棕标题带、旧金强调色
 //! （`#C9A227`）、三个浅米色分区框（LOW / HIGH / 底部控制条），框里一排深色的档位按钮条（选中的一档填旧金）。
 //! 框架把旋钮数值画在强调色里，旧金写在米色底上太淡，所以旋钮的 caption 留一个空格把它让开，名字和数值都由
-//! [`paint`] 用深棕自己画；档位条也在 [`paint`] 里重画成 26 px 的字。
 //!
 //! 面板 840×520（420×256 的两倍重排，高度多 8 px 留给预设条）。所有笔按 2 倍图给尺寸：线宽 1 → 2（面板边和
 //! 分区边 3），字号 12–16 → 24–32、标题 48——这块画布在卡片里只按约 0.47 倍显示，1 px 的线和 12 px 的字落
@@ -68,10 +67,10 @@ const SIZE: (u32, u32) = (840, 520);
 const HEAD_H: f32 = 60.0;
 
 /// 左分区框（LOW FREQUENCY）：16..410 × 72..338。
-const LOW_BOX: Rect = Rect::new(16.0, 72.0, 394.0, 266.0);
+const LOW_BOX: Rect = Rect::new(426.0, 72.0, 394.0, 266.0);
 
 /// 右分区框（HIGH FREQUENCY）：426..824 × 72..338。
-const HIGH_BOX: Rect = Rect::new(426.0, 72.0, 398.0, 266.0);
+const HIGH_BOX: Rect = Rect::new(16.0, 72.0, 398.0, 266.0);
 
 /// 底部控制条：16..824 × 346..506。
 const BOTTOM_BOX: Rect = Rect::new(16.0, 346.0, 808.0, 160.0);
@@ -152,33 +151,33 @@ const CARDS: [Card; 1] = [Card { x0: PRESET_BOX.x, x1: PRESET_BOX.x + PRESET_BOX
 // 配色（Pultec 的米色面板 + 旧金丝印）
 
 /// 面板：暖米色的竖向渐变。
-const PANEL_TOP: Color = Color::rgb(0xE4D6B4);
-const PANEL_BOTTOM: Color = Color::rgb(0xCDBB94);
+const PANEL_TOP: Color = Color::rgb(0x4D3E19);
+const PANEL_BOTTOM: Color = Color::rgb(0x6D5A30);
 /// 面板四周与分区框的细边。
-const PANEL_EDGE: Color = Color::rgb(0x8C7350);
+const PANEL_EDGE: Color = Color::rgb(0xB19671);
 /// 标题带：深棕。
-const HEAD_TOP: Color = Color::rgb(0x4C3B22);
-const HEAD_BOTTOM: Color = Color::rgb(0x342817);
+const HEAD_TOP: Color = Color::rgb(0xDFCCB1);
+const HEAD_BOTTOM: Color = Color::rgb(0xE9DCCA);
 /// 分区框：比面板亮一档的米色。
-const SECTION_BG: Color = Color::rgb(0xEDE1C2);
-const SECTION_LINE: Color = Color::rgb(0xA98F63);
+const SECTION_BG: Color = Color::rgb(0x3F3210);
+const SECTION_LINE: Color = Color::rgb(0x9F8353);
 /// 强调色：旧金（旋钮弧线、档位选中；框架的 accent 也是它）。
-const GOLD: Color = Color::rgb(0xC9A227);
+const GOLD: Color = Color::rgb(0xDEB430);
 /// 标题带里的暗金（型号牌、IN / OUT）。
-const GOLD_DIM: Color = Color::rgb(0xC0A45E);
-/// 米白（标题带上的 PULTEC）。
-const CREAM: Color = Color::rgb(0xF3E8CC);
+const GOLD_DIM: Color = Color::rgb(0xA5873B);
+/// 米白（标题带上的 PASSIVE EQ）。
+const CREAM: Color = Color::rgb(0x35290A);
 /// 深棕的字：标题、旋钮数值。
-const INK: Color = Color::rgb(0x3A2C18);
+const INK: Color = Color::rgb(0xE8D9C4);
 /// 旋钮名字与丝印小标题。
-const SUB_INK: Color = Color::rgb(0x6E5738);
+const SUB_INK: Color = Color::rgb(0xC9B08F);
 /// 面板上最淡的说明字。
-const FAINT: Color = Color::rgb(0x7C6545);
+const FAINT: Color = Color::rgb(0xBCA381);
 /// 档位条 / 预设按钮的深棕底与边。
-const BUTTON_BG: Color = Color::rgb(0x332816);
-const BUTTON_EDGE: Color = Color::rgb(0x6B5433);
+const BUTTON_BG: Color = Color::rgb(0xEADECB);
+const BUTTON_EDGE: Color = Color::rgb(0xCEB592);
 /// 未选中的档位字（深底上的米色）。
-const BUTTON_INK: Color = Color::rgb(0xE9DBB8);
+const BUTTON_INK: Color = Color::rgb(0x493A14);
 
 /// 2 倍图的字号：这块画布在卡片里按约 0.47 倍显示，字不翻倍就只剩 6 px，锯齿糊成一片。
 const TITLE: Font = Font::condensed(48, 0).bold();
@@ -195,9 +194,9 @@ const PRESET_LABEL: Font = Font::new(10).bold();
 const PRESET_TEXT: Font = Font::new(20).bold();
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Pultec",
-    word: "PULTEC",
-    about: "DS Studio's Pultec-style EQ",
+    name: "DS Passive EQ",
+    word: "PASSIVE EQ",
+    about: "DS Studio's passive EQ",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -410,14 +409,11 @@ fn active_preset(v: &[i32]) -> Option<usize> {
 
 /// `Spec::paint`：标题带（字标、IN / OUT 电平）、分区标题、旋钮的名字与数值、档位条与说明字。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
-    // 标题带：DS（旧金）+ PULTEC（米白），中间一块小号型号牌。
-    let w = c.text(TITLE, 24.0, 4.0, GOLD, "DS");
-    c.text(TITLE, 24.0 + w, 4.0, CREAM, " PULTEC");
+    // 标题带：DS（旧金）+ PASSIVE EQ（米白），中间一块小号型号牌。
     // 型号牌：字距拉开，居中在标题带。
     let badge = lemon::spaced_width(c, BADGE, "EQP-1A", 2.4);
     lemon::spaced(c, BADGE, (420.0 - badge / 2.0).round(), 14.0, GOLD_DIM, "EQP-1A", 2.4);
 
-    // 右上角的 IN / OUT（同参考图的两行小字；静音按 -90 dB）。两行 26 px 的字刚好塞满 60 px 的标题带。
     let input = if levels.input.is_finite() { levels.input.max(SILENT) } else { SILENT };
     let output = if levels.output.is_finite() { levels.output.max(SILENT) } else { SILENT };
     c.text_right(SUB, 816.0, 2.0, GOLD_DIM, &format!("IN  {input:6.1} dB"));
@@ -453,7 +449,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     silk(c, 650.0, 440.0, "PRESETS");
     presets(c, v);
 
-    // 左分区底下的一行小注（同参考图的说明字；2 倍字只放得下一行）。
     note(c, 32.0, 306.0, 360.0, "Boost + Atten: dip below, bump at f.");
 }
 
@@ -514,7 +509,7 @@ pub struct DsPultecKind;
 impl Kind for DsPultecKind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-pultec";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's Pultec-style EQ";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's passive EQ";
     const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Equalizer];
     const VST3_CLASS_ID: [u8; 16] = *b"DSStudioPultec00";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[Vst3SubCategory::Fx, Vst3SubCategory::Eq];
@@ -681,12 +676,11 @@ mod tests {
                     let widest = names.iter().map(|n| n.chars().count()).max().unwrap_or(0) as f32 * 12.0;
                     assert!(cell >= widest, "{id} 的格子放不下名字：{cell} < {widest}");
                 }
-                _ => panic!("DS Pultec 只该有旋钮和档位两种控件"),
+                _ => panic!("DS Passive EQ 只该有旋钮和档位两种控件"),
             }
         }
     }
 
-    /// 面板分区与控件尺寸对上参考图：低频两只 r≈40 大旋钮，高频两只大旋钮 + 一只小一号的带宽，
     /// 四 / 七 / 三档频点，底部三只旋钮与旁通，预设条排在底部卡上。
     #[test]
     fn layout_matches_the_reference() {

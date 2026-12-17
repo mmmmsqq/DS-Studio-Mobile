@@ -1,9 +1,6 @@
-//! DS Ozone 10：DS Studio 手机版的母带链，页面照 Ozone 10 的界面重画。
 //!
-//! 面板 **840×520**（原版截图约 1847×1131，按 0.455 / 0.46 缩下来），从上到下：
 //!
 //! * 标题带：左边 Ozone 字标 + ADVANCED；中间 PRESET 框（框架把三个工厂预设的按钮画在框里，默认「Default」）；
-//!   右边两颗小旋钮（MASTER GAIN / MAKEUP，读数就是截图里那两个 +0.0 dB）；
 //! * 一排四张模块卡（Equalizer / Dynamics / Imager / Maximizer）：电源点、名字、`s ≡ ×` 角标、右边的滚动条，
 //!   每张卡里是该模块自己的旋钮（EQ 是 MIX，动态是 THR / RATIO / ATK / REL，声场是 WIDTH，限幅是 CEIL / THR）；
 //! * 大 EQ 图：dB 网格（+12…-12，右侧标数）、8 个频段的节点（B1 60 Hz … B8 12 kHz）、白色频响曲线与曲线下的
@@ -113,33 +110,31 @@ const PANEL: (u32, u32) = (840, 520);
 /// 标题带高度。
 const HEAD_H: f32 = 34.0;
 
-/// 标题带中间的 PRESET 框：框架把工厂预设的按钮画进这张卡里（默认那格就是截图里的「Default」）。
 const PRESET_CARD: Card = Card { x0: 442.0, x1: 614.0, y0: 2.0, y1: 34.0, heading: "" };
 /// 四张模块卡（左边到右边）与它们的高度。
-const CARD_X: [(f32, f32); 4] = [(6.0, 169.0), (175.0, 338.0), (344.0, 507.0), (513.0, 676.0)];
+const CARD_X: [(f32, f32); 4] = [(513.0, 676.0), (344.0, 507.0), (175.0, 338.0), (6.0, 169.0)];
 const CARD_Y: (f32, f32) = (38.0, 100.0);
 /// 卡片的顺序与名字（也是 [`MODULE_NAMES`]）。
 const MODULE_NAMES: [&str; 4] = ["Equalizer", "Dynamics", "Imager", "Maximizer"];
 /// 卡片里每颗旋钮的名字（MICRO 号字，画在旋钮上面）。
 const CARD_KNOBS: [&[(f32, &str)]; 4] = [
-    &[(101.0, "MIX")],
-    &[(221.0, "THR"), (251.0, "RATIO"), (281.0, "ATK"), (311.0, "REL")],
-    &[(439.0, "WIDTH")],
-    &[(573.0, "CEIL"), (623.0, "THR")],
+    &[(575.0, "MIX")],
+    &[(455.0, "THR"), (425.0, "RATIO"), (395.0, "ATK"), (365.0, "REL")],
+    &[(237.0, "WIDTH")],
+    &[(103.0, "CEIL"), (53.0, "THR")],
 ];
 
 /// 四张卡都是一张 [`Card`]（框架画底板，[`paint`] 再描边、画内容）。
 const CARDS: [Card; 5] = [
     PRESET_CARD,
-    Card { x0: 6.0, x1: 169.0, y0: 38.0, y1: 100.0, heading: "" },
-    Card { x0: 175.0, x1: 338.0, y0: 38.0, y1: 100.0, heading: "" },
-    Card { x0: 344.0, x1: 507.0, y0: 38.0, y1: 100.0, heading: "" },
     Card { x0: 513.0, x1: 676.0, y0: 38.0, y1: 100.0, heading: "" },
+    Card { x0: 344.0, x1: 507.0, y0: 38.0, y1: 100.0, heading: "" },
+    Card { x0: 175.0, x1: 338.0, y0: 38.0, y1: 100.0, heading: "" },
+    Card { x0: 6.0, x1: 169.0, y0: 38.0, y1: 100.0, heading: "" },
 ];
 
 /// 大 EQ 图的外框（井）。
 const EQ_WELL: Rect = Rect::new(12.0, 106.0, 660.0, 242.0);
-/// 图里画曲线 / 网格的区域：井内留 6 px，底下留一行频率刻度。
 const EQ_PLOT: Rect = Rect::new(18.0, 112.0, 648.0, 210.0);
 /// 频率刻度的横坐标位置（对数轴）：20 Hz .. 20 kHz。
 fn f_to_x(f: f32) -> f32 {
@@ -183,21 +178,20 @@ const METER_R: Rect = Rect::new(778.0, 102.0, 18.0, 236.0);
 
 /// 29 个控件：一参数至少一个控件（B1 的增益在频段条与下排 GAIN 各有一颗，同一参数）。
 const CONTROLS: [Control; 29] = [
-    // 标题带：MASTER GAIN / MAKEUP（截图右上那两颗小旋钮）。
     Control::Knob { id: "gain", cx: 735.0, cy: 12.0, r: 8.0, caption: "", bipolar: true },
     Control::Knob { id: "makeup", cx: 789.0, cy: 12.0, r: 8.0, caption: "", bipolar: false },
     // Equalizer 卡：MIX。
-    Control::Knob { id: "mix", cx: 101.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "mix", cx: 575.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
     // Dynamics 卡：THR / RATIO / ATK / REL。
-    Control::Knob { id: "thresh", cx: 221.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
-    Control::Knob { id: "ratio", cx: 251.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
-    Control::Knob { id: "atk", cx: 281.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
-    Control::Knob { id: "rel", cx: 311.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "thresh", cx: 455.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "ratio", cx: 425.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "atk", cx: 395.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "rel", cx: 365.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
     // Imager 卡：WIDTH。
-    Control::Knob { id: "width", cx: 439.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "width", cx: 237.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
     // Maximizer 卡：CEIL / THR。
-    Control::Knob { id: "ceiling", cx: 573.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
-    Control::Knob { id: "mthr", cx: 623.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "ceiling", cx: 103.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
+    Control::Knob { id: "mthr", cx: 53.0, cy: 74.0, r: 8.0, caption: "", bipolar: false },
     // 频段条：B1..B8 的增益（B1 与下排 GAIN 是同一个参数）。
     Control::Knob { id: "b1", cx: 55.0, cy: 372.0, r: 9.0, caption: "", bipolar: true },
     Control::Knob { id: "eql", cx: 137.0, cy: 372.0, r: 9.0, caption: "", bipolar: true },
@@ -231,33 +225,32 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照截图：深灰面板、近黑的井、白曲线、蓝填充与蓝强调色）
 
-const PANEL_TOP: Color = Color::rgb(0x30343B);
-const PANEL_BOTTOM: Color = Color::rgb(0x181A1E);
-const HEAD_LINE: Color = Color::rgb(0x41474F);
-const CARD_BG: Color = Color::rgb(0x353A42);
-const CARD_LINE: Color = Color::rgb(0x4A515B);
-const WELL_BG: Color = Color::rgb(0x0B0C0E);
-const WELL_LINE: Color = Color::rgb(0x282C32);
-const GRID: Color = Color::rgb(0x22262C);
-const GRID_MAJOR: Color = Color::rgb(0x353B44);
-const TRACK: Color = Color::rgb(0x1B1E23);
-const BLUE: Color = Color::rgb(0x5AA3DA);
-const BLUE_DIM: Color = Color::rgb(0x24425C);
-const FILL_BLUE: Color = Color::rgb(0x1D3B54);
-const CURVE: Color = Color::rgb(0xE9F0F7);
-const INK: Color = Color::rgb(0xD3DAE2);
-const DIM: Color = Color::rgb(0x93A0AC);
-const FAINT: Color = Color::rgb(0x66717C);
+const PANEL_TOP: Color = Color::rgb(0xC4C8CF);
+const PANEL_BOTTOM: Color = Color::rgb(0xE1E3E7);
+const HEAD_LINE: Color = Color::rgb(0xAFB6BF);
+const CARD_BG: Color = Color::rgb(0xBCC2CB);
+const CARD_LINE: Color = Color::rgb(0xA3ABB6);
+const WELL_BG: Color = Color::rgb(0xF1F2F4);
+const WELL_LINE: Color = Color::rgb(0xCDD1D7);
+const GRID: Color = Color::rgb(0xD3D7DD);
+const GRID_MAJOR: Color = Color::rgb(0xBAC1CB);
+const TRACK: Color = Color::rgb(0xDCDFE4);
+const BLUE: Color = Color::rgb(0x206FAA);
+const BLUE_DIM: Color = Color::rgb(0xA1C1DD);
+const FILL_BLUE: Color = Color::rgb(0xA9C9E4);
+const CURVE: Color = Color::rgb(0x070F17);
+const INK: Color = Color::rgb(0x1C242D);
+const DIM: Color = Color::rgb(0x52606D);
+const FAINT: Color = Color::rgb(0x828E9A);
 /// 频段节点：浅蓝的圆心 + 白圈。
-const NODE: Color = Color::rgb(0xC3DAEC);
+const NODE: Color = Color::rgb(0x112A3E);
 /// 窄条：卡片底 / 边、按钮、输入框、电平槽。
-const STRIP_BG: Color = Color::rgb(0x3A4048);
-const STRIP_LINE: Color = Color::rgb(0x4C535D);
-const BTN: Color = Color::rgb(0x3D434B);
-const FIELD: Color = Color::rgb(0x2A2F36);
-const METER_BG: Color = Color::rgb(0x0E1013);
+const STRIP_BG: Color = Color::rgb(0xB6BDC6);
+const STRIP_LINE: Color = Color::rgb(0xA1A9B4);
+const BTN: Color = Color::rgb(0xB3BAC3);
+const FIELD: Color = Color::rgb(0xC9CED5);
+const METER_BG: Color = Color::rgb(0xECEEF1);
 
 const TITLE: Font = Font::new(16).bold();
 const WORD: Font = Font::new(6).bold();
@@ -445,9 +438,9 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 // 描述
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Ozone 10",
-    word: "OZONE 10",
-    about: "DS Studio's Ozone 10 mastering chain",
+    name: "DS Master 10",
+    word: "MASTER 10",
+    about: "DS Studio's mastering chain",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -517,7 +510,6 @@ fn logo(c: &mut Canvas) {
     c.fill_circle(17.0, 12.0, 2.0, BLUE);
 }
 
-/// 卡片角上的电源点：圆环加一竖（截图里模块左边的那个开关图标）。
 fn power(c: &mut Canvas, cx: f32, cy: f32, lit: bool) {
     let col = if lit { BLUE } else { FAINT };
     c.stroke_circle(cx, cy, 4.0, 1.3, col);
@@ -699,7 +691,6 @@ fn strip(c: &mut Canvas, v: &[i32], levels: Levels) {
     for x in [METER_L.x, METER_R.x] {
         c.fill_rect(Rect::new(x, 345.0, 18.0, 1.4), CURVE.with_alpha(170));
     }
-    // IN / OUT 的增益（截图上表下面那两行）。
     c.text(MINI, 688.0, 350.0, DIM, &format!("IN {:+.1} dB", get(GAIN) as f32 / 10.0));
     let right = format!("OUT {:+.1} dB", get(MAKEUP) as f32 / 10.0);
     let w = c.text_width(MINI, &right);
@@ -737,12 +728,9 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let get = |k: usize| v.get(k).copied().unwrap_or(SETTINGS[k].start);
 
     // ---- 字标与标题带 ----
-    logo(c);
-    c.text(TITLE, 32.0, 1.0, INK, "Ozone");
     let adv = spaced_width(c, WORD, "ADVANCED", 1.4);
-    let wide = c.text_width(TITLE, "Ozone");
+    let wide = c.text_width(TITLE, "MASTER 10");
     spaced(c, WORD, (32.0 + (wide - adv) / 2.0).round(), 20.0, DIM, "ADVANCED", 1.4);
-    // PRESET 框两边的两个小图标按钮（照截图，纯装饰），以及框的亮边。
     for x in [420.0f32, 618.0] {
         let b = Rect::new(x, 8.0, 14.0, 14.0);
         c.fill_rrect(b, 3.0, BTN);
@@ -766,7 +754,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
             c.fill_rect(Rect::new(x1 - 33.0, y0 + 7.0 + k as f32 * 4.0, 11.0, 1.3), FAINT);
         }
         cross(c, x1 - 9.0, y0 + 12.0);
-        // 右边的滚动槽（截图卡片右缘那条小滑条）。
         c.fill_rrect(Rect::new(x1 - 9.0, y0 + 15.0, 3.0, 36.0), 1.5, TRACK);
         c.fill_rrect(Rect::new(x1 - 10.0, y0 + 19.0, 5.0, 8.0), 2.0, FAINT.with_alpha(150));
         module_icon(c, i, x0 + 17.0, y0 + 36.0);
@@ -796,7 +783,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     // ---- 右窄条 ----
     strip(c, v, levels);
 
-    // 标题带右上两颗小旋钮下面不画名字（截图里只有 +0.0 dB 的读数，由框架画）。
     let _ = get;
 }
 
@@ -805,7 +791,7 @@ pub struct DsOzone10Kind;
 impl Kind for DsOzone10Kind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-ozone10";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's Ozone 10 mastering chain";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's mastering chain";
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::AudioEffect,
         ClapFeature::Mastering,
@@ -939,7 +925,7 @@ mod tests {
     #[test]
     fn the_ids_stay_the_same() {
         assert_eq!(DsOzone10Kind::CLAP_ID, "org.openstudio.ds-ozone10");
-        assert_eq!(SPEC.name, "DS Ozone 10");
+        assert_eq!(SPEC.name, "DS Master 10");
         assert_eq!(DsOzone10Kind::VST3_CLASS_ID, *b"DSStudioOzone100");
         assert_eq!(SPEC.settings[..10].iter().map(|s| s.id).collect::<Vec<_>>(), vec![
             "hp", "eql", "eqm", "eqh", "thresh", "ratio", "width", "ceiling", "dither", "mix"

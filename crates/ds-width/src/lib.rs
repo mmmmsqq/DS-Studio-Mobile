@@ -3,9 +3,6 @@
 //! 两个参数没变：Width（0..200%，100% = 原样）与 Mix（0..100%）；DSP 还是
 //! `ds-dsp::Width`，不碰 `crates/ds-dsp`。
 //!
-//! 外观照 EPSM 参考截图 `DS MISC/…Choongtai Breadth`（同族的宽度 / 立体声工具，页面里也是一张
-//! 深蓝黑的「声场井」加一排旋钮）：深蓝面板、石板灰井、冰蓝色（icy）强调色，标题是截图里那种淡黄色。
-//! 井里保留原来的中侧图——一个声场圆、一条中置竖线、两条随 Width 伸缩的侧向箭头——再补上截图里的
 //! 网格、中心十字、菱形边界和 L / R 标注；下面左右两个旋钮 WIDTH / MIX。
 
 use ds_kit::{Card, Control, Kind, Levels, Mark, Setting, SmallFx, Sound, Spec};
@@ -47,7 +44,6 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照 Choongtai Breadth 截图：深蓝黑面板 + 石板灰井 + 冰蓝强调色 + 淡黄标题）
 
 const PANEL_TOP: Color = Color::rgb(0x1F2731);
 const PANEL_BOTTOM: Color = Color::rgb(0x171D24);
@@ -177,7 +173,6 @@ fn well_frame(c: &mut Canvas, well: Rect) {
 
 /// `Spec::paint`：标题、声场井（网格 + 菱形边界 + 声场圆 + 中侧箭头 + L / R 标注）、底部一行图例。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
-    // 标题：淡黄，和截图里的「Breadth」一样。
     c.text(TITLE, 14.0, 2.0, TITLE_INK, "STEREO WIDTH");
     c.text(SUBTITLE, 14.0, 21.0, FAINT, "MID / SIDE FIELD · 0-200 %");
 
@@ -188,7 +183,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     let t = width as f32 / 200.0;
     let radius = FIELD_R * (0.35 + 0.65 * t);
 
-    // 声场菱形（截图里的斜方块）：把左右和上下的边界连起来。
     let d = FIELD_R + 6.0;
     c.polyline(&[(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy), (cx, cy - d)], 1.0, ACCENT.with_alpha(90));
 

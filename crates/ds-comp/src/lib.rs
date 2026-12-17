@@ -1,10 +1,7 @@
 //! DS Compressor：DS Studio Mobile 的压缩器，DSP 用 `ds-dsp::Compressor`；外壳和编辑器换成 `ds-kit`。
 //!
-//! 外观照 EPSM「DS LEVEL」分类里的 *Choongtai Compressor*（截图 `电平/Screenshot_…12-30-48-143`）：
 //! 近黑炭灰面板、琥珀强调色、顶上一条带插件名的标题带、下面一块大曲线井、井底一排小旋钮、最底下一组
-//! 分段组板；曲线井的画法借 *Choongtai Pack*（`…12-31-50-596`）那条斜线：井里先画 1:1 参考斜线，
 //! 再画按阈值 / 比率 / 拐点算出来的压缩曲线，井右缘一根琥珀 GR 竖条，井底写这一块的读数。标题带右端
-//! 是 IN / OUT 两条小电平，对应截图右上角那一对小表。
 //!
 //! 参数按 0.1 一格存：Threshold/Ratio/Attack/Release/Knee 都是十分之一单位，Mix 是百分比，
 //! Output 是 0.1 dB（-240..120 表示 -24.0..+12.0 dB）。参数 id / 范围 / 默认值都没动。
@@ -41,7 +38,6 @@ const SIZE: (u32, u32) = (480, 300);
 
 /// 三张卡：顶部预设条（预设按钮画在它顶部），左下「DYNAMICS」五个旋钮，右下「OUTPUT」两个旋钮。
 ///
-/// 组名交给框架画在卡片上方的细线上（强调色、字距拉开的小字），和截图里 MASTER / ENVELOPE 那种分段
 /// 标题一个用法。曲线井不套卡片，好让近黑的面板整片露出来。
 const CARDS: [Card; 3] = [
     Card { x0: 8.0, x1: 472.0, y0: 28.0, y1: 54.0, heading: "" },
@@ -51,7 +47,6 @@ const CARDS: [Card; 3] = [
 
 /// 七个旋钮：左边组 3+2（阈值 / 比率 / 拐点，启动 / 释放），右边组上下两个（Mix / Output）。
 ///
-/// 半径 16：截图里的旋钮相对面板很小，这样一组两行也放得下「名字在上、数值在下」。
 const CONTROLS: [Control; 7] = [
     Control::Knob { id: "threshold", cx: 64.0, cy: 184.0, r: 16.0, caption: "", bipolar: false },
     Control::Knob { id: "ratio", cx: 180.0, cy: 184.0, r: 16.0, caption: "", bipolar: false },
@@ -89,7 +84,6 @@ const GR_FULL: f32 = 24.0;
 const HEAD_H: f32 = 24.0;
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照截图：近黑炭灰底 + 琥珀强调）
 
 /// 面板底色：近黑暖炭灰的竖向渐变。
 const PANEL_TOP: Color = Color::rgb(0x262626);
@@ -282,10 +276,8 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 /// 静态的东西（标题、井、网格）都画在这里，旋钮与曲线压在它上面。
 fn backdrop(c: &mut Canvas, r: Rect) {
     c.fill_rect_gradient(r, PANEL_TOP, PANEL_BOTTOM, 0.0);
-    // 标题带：亮一档的横条，下缘一条细线收边（截图里插件名那一行）。
     c.fill_rect(Rect::new(0.0, 0.0, r.w, HEAD_H), HEAD);
     c.fill_rect(Rect::new(0.0, HEAD_H - 1.0, r.w, 1.0), HEAD_LINE);
-    // 插件名前面一道琥珀竖条，名字本身也用琥珀（截图里就是这种「▍Limiter」）。
     c.fill_rrect(Rect::new(10.0, 7.0, 3.0, 10.0), 1.5, ACCENT);
     c.text(TITLE, 18.0, 5.0, ACCENT, "COMPRESSOR");
     let tw = c.text_width(TITLE, "COMPRESSOR");
@@ -353,7 +345,6 @@ fn gr_bar(c: &mut Canvas, r: Rect, gr: f32) {
     }
 }
 
-/// 标题带右端的 IN / OUT 小电平（和截图右上角那对横条一样）：-60..0 dBFS 映射成条长。
 fn head_meters(c: &mut Canvas, levels: Levels) {
     let (x, w) = (392.0, 68.0);
     for (i, (name, db, col)) in [("IN", levels.input, DIM), ("OUT", levels.output, ACCENT)].into_iter().enumerate() {

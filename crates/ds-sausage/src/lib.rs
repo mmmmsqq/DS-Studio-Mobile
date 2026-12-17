@@ -1,8 +1,6 @@
-//! DS Sausage：DS Studio Mobile 的「肥音」饱和器，定位照 Dada Life 的 Sausage Fattener（三个旋钮
+//! DS Thickener：DS Studio Mobile 的「肥音」饱和器，定位照 Dada Life 的 Sausage Fattener（三个旋钮
 //! FATNESS / COLOR / GAIN，旋钮为零时是笑脸、越高越「暴怒」）。
 //!
-//! 外壳用两张 Sausage Fattener 的截图（`assets/panel.rgb` 整张笑脸面板 + `assets/face.rgba` 从放大的
-//! 暴怒截图里抠出的角色，由 `tools/make_sausage_assets.py` 生成）：`backdrop` 把整张面板画满，`paint` 按
 //! FATNESS 的进度把暴怒脸淡入盖在笑脸位置（角色区域和旋钮不重叠），越拧越怒；COLOR 往右越亮、往左越闷，
 //! GAIN 是 ±12 dB 输出增益，旁边的 clip 灯在输出削波时变红。
 //!
@@ -29,10 +27,8 @@ const SETTINGS: [Setting; 3] = [
     Setting { id: "gain", name: "Gain", range: (-120, 120), start: 0, magnet: Some(0) },
 ];
 
-/// 面板 500×270（两张截图的原尺寸）。
 const SIZE: (u32, u32) = (500, 270);
 
-/// 三个旋钮，位置对齐截图里的旋钮：FATNESS 左上、COLOR 右上、GAIN 下方。
 const CONTROLS: [Control; 3] = [
     Control::Knob { id: "fatness", cx: 267.0, cy: 79.0, r: 40.0, caption: "", bipolar: false },
     Control::Knob { id: "color", cx: 406.0, cy: 122.0, r: 40.0, caption: "", bipolar: false },
@@ -45,32 +41,8 @@ const KIND: i32 = 0;
 /// FATNESS 满值时的驱动量（dB）。
 const MAX_DRIVE_DB: f64 = 30.0;
 
-// ---- 嵌入资源 ---------------------------------------------------------------------------
-
-/// 笑脸面板：500×270 的 0xRRGGBB。
-const PANEL_W: usize = 500;
-const PANEL_H: usize = 270;
-static PANEL: OnceLock<Vec<u32>> = OnceLock::new();
-
-/// 暴怒脸：110×222 的 RGBA（非预乘），画在 `FACE_RECT`。
-const FACE_W: usize = 110;
-const FACE_H: usize = 222;
-const FACE_RECT: Rect = Rect::new(67.0, 17.0, 110.0, 222.0);
-static FACE: &[u8] = include_bytes!("../assets/face.rgba");
-
-/// 面板的 0xRRGGBB 像素（`include_bytes!` 给的是 RGB 字节流，这里拼成 u32）。
-fn panel() -> &'static [u32] {
-    PANEL.get_or_init(|| {
-        include_bytes!("../assets/panel.rgb")
-            .chunks_exact(3)
-            .map(|c| (u32::from(c[0]) << 16) | (u32::from(c[1]) << 8) | u32::from(c[2]))
-            .collect()
-    })
-}
-
 // ---- 配色 -------------------------------------------------------------------------------
 
-/// 旋钮弧线/数值的强调色：琥珀黄，贴着截图里旋钮的暖色。
 const ACCENT: Color = Color::rgb(0xE5C15A);
 const LED_OK: Color = Color::rgb(0x2ECC40);
 const LED_CLIP: Color = Color::rgb(0xE74C3C);
@@ -79,8 +51,8 @@ const LED_CY: f32 = 200.0;
 const LED_R: f32 = 5.0;
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Sausage",
-    word: "SAUSAGE",
+    name: "DS Thickener",
+    word: "THICKENER",
     about: "DS Studio's fatness saturator",
     settings: &SETTINGS,
     version: None,
@@ -107,68 +79,20 @@ pub const SPEC: &Spec = &Spec {
     rings: false,
 };
 
-/// `Spec::backdrop`：把整张笑脸面板画满（旋钮、字标、脸都在这张图里）。
 fn backdrop(c: &mut Canvas, r: Rect) {
-    c.image(r, PANEL_W, PANEL_H, panel());
+    // 原创面板：深石板灰的竖向渐变，底一条琥珀线。
+    c.fill_rect_gradient(r, Color::rgb(0x2A2F36), Color::rgb(0x1C2026), 0.0);
+    c.fill_rect(Rect::new(0.0, r.h - 3.0, r.w, 3.0), ACCENT.mix(Color::rgb(0x1C2026), 0.5));
 }
 
-/// 把 `w`×`h` 的非预乘 RGBA 精灵按 `rect`（逻辑坐标）用双线性采样混合进画布，`opacity` 0..1。
-/// 面板底色是不透明的，所以结果仍是全不透明；直接写 pixmap 字节，整帧 diff 会捕获这些改动。
-fn blend_rgba(c: &mut Canvas, rect: Rect, w: usize, h: usize, rgba: &[u8], opacity: f32) {
-    let op = (opacity.clamp(0.0, 1.0) * 255.0).round() as u32;
-    if op == 0 {
-        return;
-    }
-    let k = c.scale();
-    let pw = c.pixmap.width() as usize;
-    let ph = c.pixmap.height() as usize;
-    let (x0, y0) = ((rect.x * k).floor().max(0.0) as usize, (rect.y * k).floor().max(0.0) as usize);
-    let (x1, y1) = (((rect.right() * k).ceil() as usize).min(pw), ((rect.bottom() * k).ceil() as usize).min(ph));
-    let w = w.max(1) as i32;
-    let h = h.max(1) as i32;
-    let data = c.pixmap.data_mut();
-    for dy in y0..y1 {
-        // 源像素坐标（0.5 对齐到像素中心），浮点小数部分就是双线性的权重。
-        let syf = ((dy as f32 + 0.5) / k - rect.y) * h as f32 / rect.h - 0.5;
-        let syi = syf.floor() as i32;
-        let ty = syf - syi as f32;
-        for dx in x0..x1 {
-            let sxf = ((dx as f32 + 0.5) / k - rect.x) * w as f32 / rect.w - 0.5;
-            let sxi = sxf.floor() as i32;
-            let tx = sxf - sxi as f32;
-            // 四个采样点的加权 RGBA（非预乘）。
-            let mut acc = [0.0f32; 4];
-            for (oy, wy) in [(0.0, 1.0 - ty), (1.0, ty)] {
-                for (ox, wx) in [(0.0, 1.0 - tx), (1.0, tx)] {
-                    let sx = (sxi + ox as i32).clamp(0, w - 1) as usize;
-                    let sy = (syi + oy as i32).clamp(0, h - 1) as usize;
-                    let si = (sy * w as usize + sx) * 4;
-                    let wgt = wx * wy;
-                    for ch in 0..4 {
-                        acc[ch] += rgba[si + ch] as f32 * wgt;
-                    }
-                }
-            }
-            let sa = (acc[3].round() as u32).min(255) * op / 255;
-            if sa == 0 {
-                continue;
-            }
-            let di = (dy * pw + dx) * 4;
-            let (sr, sg, sb) = (acc[0].round() as u32, acc[1].round() as u32, acc[2].round() as u32);
-            let (dr, dg, db) = (u32::from(data[di]), u32::from(data[di + 1]), u32::from(data[di + 2]));
-            let inv = 255 - sa;
-            data[di] = ((sr * sa + dr * inv) / 255) as u8;
-            data[di + 1] = ((sg * sa + dg * inv) / 255) as u8;
-            data[di + 2] = ((sb * sa + db * inv) / 255) as u8;
-            data[di + 3] = 255;
-        }
-    }
-}
-
-/// `Spec::paint`：按 FATNESS 把暴怒脸淡入，按输出电平点亮/点红灯。
+/// `Spec::paint`：按 FATNESS 填一条驱动条，按输出电平点亮/点红灯。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let fatness = v.get(FATNESS).copied().unwrap_or(0).clamp(0, 100) as f32 / 100.0;
-    blend_rgba(c, FACE_RECT, FACE_W, FACE_H, FACE, fatness);
+
+    // 驱动条：左端小方块，向右按 FATNESS 填满。
+    let (x, y, w, h) = (24.0, 236.0, 180.0, 10.0);
+    c.fill_rect(Rect::new(x, y, w, h), Color::rgb(0x15181C));
+    c.fill_rect(Rect::new(x, y, w * fatness, h), ACCENT);
 
     // clip 灯：输出接近满幅（≥ -0.1 dBFS）就是红，否则绿。
     let clip = levels.output > -0.1;
@@ -302,7 +226,7 @@ mod tests {
                     assert!(*cy - *r >= 0.0 && *cy + *r <= 270.0, "{id} 上下越界");
                     assert!(SPEC.settings.iter().any(|s| s.id == *id), "{id} 没有参数");
                 }
-                _ => panic!("DS Sausage 只该有旋钮"),
+                _ => panic!("DS Thickener 只该有旋钮"),
             }
         }
         // 角色区域（脸）和旋钮互不重叠：脸在 x 67..177，旋钮都在 x ≥ 240。

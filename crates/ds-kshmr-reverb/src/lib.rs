@@ -1,12 +1,10 @@
-//! DS KSHMR Reverb：DS Studio Mobile 的「门限混响」——80 年代 gated reverb 的那声「啪」，加上 KSHMR 式的
+//! DS Gate Reverb：DS Studio Mobile 的「门限混响」——80 年代 gated reverb 的那声「啪」，加上 KSHMR 式的
 //! 侧链抽吸、预延迟、扩散、房间尺寸、调制、去齿和反向包络。外壳照 `ds-kit` 的 [`Spec`] / [`SmallFx`]（和
 //! ds-gate / ds-la2a 一样），DSP 在本 crate 的 [`dsp`]，不碰 `crates/ds-dsp`。
 //!
-//! 面板照 EPSM *Choongtai KSHMR Reverb* 的截图排，画布是 **840×520**，按 2 倍图给尺寸：字号 24..32、描边
 //! 2..3 px、网格 2 px。卡片把面板缩到 0.47 倍时笔画还有整整一个像素，不会糊成半像素的锯齿。
 //!
-//! * 顶上标题带：左端字标 KSHMR REVERB，右端 TYPE 框（Hall V2，两边箭头）、PRESET 框（四个工厂预设的按钮由框架
-//!   画进框里，形如截图的深色预设条）、RANGE 推子；IN / OUT 电平表并进左下的 INPUT 井（24 号字下标题带放不下
+//! * 顶上标题带：左端字标 GATE REVERB，右端 TYPE 框（Hall V2，两边箭头）、PRESET 框（四个工厂预设的按钮由框架
 //!   两行读数）；
 //! * 上排 9 个旋钮：DIFFUSE / PREDELAY / WIDTH / LENGTH / MIX（大）/ SIZE / DEPTH / SPEED / DE-ESSER；名字由
 //!   [`paint`] 画（橙色底上要深棕的字，MIX 的名字比别的抬高一行给大旋钮让位），实时数值由框架画在旋钮下；
@@ -17,8 +15,6 @@
 //!   OCTAVE -1/0/+1），左下 BYPASS（挪到 VOL MANAGER 标题左边，给 24 号字的推子读数让出底边）。
 //!
 //! 20 个参数每一个都有真实控件：14 个旋钮（上排 9 + 下排 5）、5 个推子（下排 DUCK_REL / FADE_REL / GATE_REL /
-//! ATTACK 四根，加上标题带右端的 RANGE）和 1 个三档分段开关（OCTAVE）。TONAL RESET 与 BYPASS 在原版里就是
-//! 按钮：这一版按图画出样子——旁路本来就是宿主的开关，而参数表 20 格（[`ds_kit::MAX`]）已经排满。
 //!
 //! 参数 id / 顺序固定（保存状态按顺序读）：前 12 个保持老版本的顺序，新加的 8 个排在后面，老工程读进来还是同一
 //! 批值：diffusion、predelay、width、length、mix、size、mod_depth、mod_speed、deesser、duck、gate、reverse、
@@ -34,7 +30,6 @@ use os_ui::{Canvas, Color, Font, Rect};
 
 /// 参数下标：顺序固定（保存状态按顺序读）。
 ///
-/// 0..11 是老版本就有的 12 个，12..19 是 840×520 这一版按截图补上的：DUCK_REL / FADE_IN / FADE_REL / GATE_REL /
 /// SOFT / ATTACK / OCTAVE / RANGE。
 const DIFFUSION: usize = 0;
 const PREDELAY: usize = 1;
@@ -99,13 +94,10 @@ const HEAD_H: f32 = 40.0;
 /// PRESET 框：框架把四个预设按钮画在它顶部（484..~680 × 12..29），与右边 RANGE 的读数不打架。
 const CARDS: [Card; 1] = [Card { x0: 476.0, x1: 700.0, y0: 4.0, y1: 34.0, heading: "" }];
 
-/// 上排 9 个旋钮的中心：与截图两倍后的位置一致（DIFFUSION 54 … DE-ESSER 794）。
 const KNOB_X: [f32; 9] = [54.0, 141.0, 228.0, 332.0, 418.0, 504.0, 616.0, 703.0, 794.0];
 /// 上排旋钮的中心高度（名字在 68、MIX 抬到 40 与分区小标题同排，给 24 号字留出一整行）。
 const KNOB_Y: f32 = 120.0;
-/// 上排小旋钮的半径（截图 11 的两倍，取 22）。
 const KNOB_R: f32 = 22.0;
-/// MIX 是截图里那颗大旋钮。
 const MIX_R: f32 = 33.0;
 
 /// 下排旋钮的中心高度（名字在 374，推子标签在 401，两行 24 号字刚好错开）。
@@ -113,7 +105,6 @@ const BOT_Y: f32 = 430.0;
 
 /// 14 个旋钮 + 5 个推子 + 1 个三档分段开关：一参数一控件。
 ///
-/// 下排的 REL / ATK 推子照截图放在旋钮右边；OCTAVE 是截图上 +1 / -1 两个按钮合并成的三档分段开关（中间 0 = 不
 /// 移八度）；RANGE 是标题带右端那根推子。
 const CONTROLS: [Control; 21] = [
     Control::Knob { id: "diffusion", cx: KNOB_X[0], cy: KNOB_Y, r: KNOB_R, caption: "", bipolar: false },
@@ -165,38 +156,34 @@ const FADER_VALUES: [(f32, usize); 4] = [(88.0, DUCK_REL), (174.0, FADE_REL), (2
 const OCTAVE_SEG: (f32, f32, f32) = (718.0, 830.0, 420.0);
 const OCTAVE_NAMES: &[&str] = &["-1", "0", "+1"];
 
-/// 左边 INPUT 井与右边 EQ 井（截图两倍：5..420 / 425..835，172..339）。
-const INPUT_WELL: Rect = Rect::new(5.0, 172.0, 415.0, 167.0);
-const EQ_WELL: Rect = Rect::new(425.0, 172.0, 410.0, 167.0);
+const INPUT_WELL: Rect = Rect::new(425.0, 172.0, 415.0, 167.0);
+const EQ_WELL: Rect = Rect::new(5.0, 172.0, 410.0, 167.0);
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：橙色面板 + 深棕的丝印 + 近黑的井（照截图）
 
 /// 面板底色：上亮下暗一点点的橙色渐变。
-const PANEL_TOP: Color = Color::rgb(0xEDAE4C);
-const PANEL_BOTTOM: Color = Color::rgb(0xD8932E);
+const PANEL_TOP: Color = Color::rgb(0xB9750C);
+const PANEL_BOTTOM: Color = Color::rgb(0xD88D20);
 /// 标题带：比面板亮一档。
-const HEAD: Color = Color::rgb(0xF0B455);
-const HEAD_LINE: Color = Color::rgb(0xB9791F);
+const HEAD: Color = Color::rgb(0xB06F09);
+const HEAD_LINE: Color = Color::rgb(0xE6A140);
 /// 面板上的深棕丝印 / 暗一档的小字。
-const INK: Color = Color::rgb(0x2A1F10);
-const DIM: Color = Color::rgb(0x6B4E22);
+const INK: Color = Color::rgb(0xF0E4D4);
+const DIM: Color = Color::rgb(0xE0C191);
 /// 强调色：深棕（旋钮弧线、推子、旋钮下面的实时数值）。
-const ACCENT: Color = Color::rgb(0x3A2A12);
-/// 字标里的 REVERB：截图里那点锈红。
-const RUST: Color = Color::rgb(0x9C3A14);
+const ACCENT: Color = Color::rgb(0xEFDDC3);
+const RUST: Color = Color::rgb(0xF0875E);
 /// 井的底、边、网格与井里的字。
-const WELL_BG: Color = Color::rgb(0x121009);
-const WELL_LINE: Color = Color::rgb(0x3B2F1E);
-const GRID: Color = Color::rgb(0x2B2317);
-const WELL_INK: Color = Color::rgb(0xD9C79E);
-const WELL_DIM: Color = Color::rgb(0x8D7A50);
-/// 截图里的黄铜色：EQ 曲线、AUTO 胶囊、输入电平条。
-const GOLD: Color = Color::rgb(0xE7B34A);
+const WELL_BG: Color = Color::rgb(0xF6F4ED);
+const WELL_LINE: Color = Color::rgb(0xE2D5C3);
+const GRID: Color = Color::rgb(0xE9E0D3);
+const WELL_INK: Color = Color::rgb(0x635024);
+const WELL_DIM: Color = Color::rgb(0xB19D70);
+const GOLD: Color = Color::rgb(0xBB8312);
 /// 深色的字段 / 按钮 / 深井。
-const FIELD: Color = Color::rgb(0x231A0F);
-const FIELD_LINE: Color = Color::rgb(0x4C3A22);
-const BTN: Color = Color::rgb(0x2A2115);
+const FIELD: Color = Color::rgb(0xF1E7DB);
+const FIELD_LINE: Color = Color::rgb(0xDFCBB1);
+const BTN: Color = Color::rgb(0xEBE1D4);
 
 /// 字号（840×520 的 2 倍图：24..32）：字标、分组标题、旋钮名、小字、节点编号。
 const TITLE: Font = Font::new(24).bold();
@@ -220,8 +207,8 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS KSHMR Reverb",
-    word: "KSHMR REVERB",
+    name: "DS Gate Reverb",
+    word: "GATE REVERB",
     about: "DS Studio's gated reverb",
     settings: &SETTINGS,
     version: None,
@@ -402,7 +389,6 @@ fn backdrop(c: &mut Canvas, r: Rect) {
     // 两块井。
     well(c, INPUT_WELL);
     well(c, EQ_WELL);
-    // 底下三组之间两条竖细线（照截图的分组感）。
     for x in [276.0f32, 562.0] {
         c.fill_rect(Rect::new(x, 376.0, 2.0, 100.0), HEAD_LINE.with_alpha(90));
     }
@@ -443,7 +429,6 @@ fn arrow(c: &mut Canvas, r: Rect, right: bool) {
 /// 24 号字一行占 27 px，两条阈值线的读数移到井顶和 duck / gate 写在一起，井里只留两条线，才排得下。
 fn input_well(c: &mut Canvas, w: Rect, levels: Levels, duck_pct: i32, duck_db: f32, gate: i32) {
     c.text(TINY, w.x + 16.0, w.y + 6.0, WELL_INK, "INPUT");
-    // 顶右边照截图写 duck / gate 的设定值（截图里是 -18 dB / -40 dB，这里换成真实的 % / dB 与 ms）。
     let _ = duck_pct;
     let head = format!("duck {duck_db:.0} dB · gate {gate} ms");
     let hw = c.text_width(TINY, &head);
@@ -459,7 +444,6 @@ fn input_well(c: &mut Canvas, w: Rect, levels: Levels, duck_pct: i32, duck_db: f
             c.fill_rrect(Rect::new(track.x, track.y, (track.w * n).max(4.0), track.h), 6.0, col.with_alpha(210));
         }
     }
-    // 两条阈值线（照截图横贯整条井）：上面黄铜色（duck），下面暗灰（gate）。
     let y1 = w.y + 108.0;
     c.fill_rect(Rect::new(w.x + 68.0, y1, w.w - 84.0, 2.0), GOLD.with_alpha(190));
     let y2 = w.y + 130.0;
@@ -471,7 +455,6 @@ fn input_well(c: &mut Canvas, w: Rect, levels: Levels, duck_pct: i32, duck_db: f
 
 /// EQ 井：8 段曲线、节点编号、频率刻度、AUTO 胶囊与读数。
 ///
-/// 参数里没有 EQ 频点，曲线画成截图那种近直线的 8 段；DE-ESSER 越大，10 kHz 那端轻轻往下压一点。读数并进井顶
 /// 一行（24 号字下，井底那一行已经放不下），频率刻度用短名。
 fn eq_well(c: &mut Canvas, w: Rect, deesser: i32) {
     c.text(TINY, w.x + 16.0, w.y + 6.0, WELL_INK, "EQ");
@@ -508,7 +491,7 @@ fn eq_well(c: &mut Canvas, w: Rect, deesser: i32) {
     }
     c.polyline(&pts, 3.4, GOLD.with_alpha(200));
     for (i, &(x, y)) in pts.iter().enumerate() {
-        let active = i == 2; // 截图里 3 号是亮的
+        let active = i == 2;
         c.fill_circle(x, y, 10.0, if active { GOLD } else { WELL_BG });
         c.stroke_circle(x, y, 10.0, 1.8, GOLD);
         let num = (i + 1).to_string();
@@ -527,9 +510,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let get = |i: usize| v.get(i).copied().unwrap_or(SETTINGS[i].start);
 
     // ---- 标题带：字标 ----
-    c.text(TITLE, 8.0, 2.0, INK, "KSHMR");
-    let kw = c.text_width(TITLE, "KSHMR");
-    c.text(TITLE, 8.0 + kw, 2.0, RUST, " REVERB");
 
     // ---- TYPE 三档（Hall / Plate / Spring，分段按钮由框架画在标题带里）----
     c.text(TINY, 230.0, 2.0, DIM, "TYPE");
@@ -560,7 +540,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     input_well(c, INPUT_WELL, levels, duck, duck_db, get(GATE));
     eq_well(c, EQ_WELL, get(DEESSER));
 
-    // ---- 底下三组：标题照截图左对齐；BYPASS 挪到 VOLUME MANAGER 标题左边，给推子读数让出左下角 ----
     button(c, Rect::new(8.0, 344.0, 78.0, 28.0), "BYPASS");
     c.text(GROUP, 96.0, 344.0, INK, "VOL MANAGER");
     c.text(GROUP, 288.0, 344.0, INK, "TONE MANAGER");
@@ -573,7 +552,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     for &(x, setting) in FADER_VALUES.iter() {
         centered(c, TINY, x, 480.0, ACCENT, &text(setting, get(setting)));
     }
-    // TONE MANAGER 的 TONAL RESET（原版是按钮；这一版没有对应的参数，按图画出样子）。
     button(c, Rect::new(428.0, 394.0, 128.0, 36.0), "TONAL RESET");
     // SPECIAL FX 的 OCTAVE 三档开关：名字画在分段开关上面，三格上的字再描一遍（框架那层是深色字，橙底上看不清）。
     centered(c, NAME_TOP, (OCTAVE_SEG.0 + OCTAVE_SEG.1) / 2.0, 376.0, INK, "OCTAVE");
@@ -680,7 +658,6 @@ mod tests {
         assert!(EQ_WELL.right() <= 840.0);
     }
 
-    /// 预设就是截图顶栏那四个，而且每个都写全了 20 个值。
     #[test]
     fn the_presets_are_the_four_from_the_screenshot() {
         assert_eq!(SPEC.presets.len(), 4);
@@ -695,7 +672,6 @@ mod tests {
         }
     }
 
-    /// 每个值写成文字再读回来还是同一个值；`text` 的格式和截图一致，认不出的输入不猜。
     #[test]
     fn text_and_parse_round_trip() {
         for (k, setting) in SETTINGS.iter().enumerate() {

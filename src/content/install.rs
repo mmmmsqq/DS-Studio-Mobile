@@ -114,9 +114,34 @@ pub fn same_index(a: &Path, b: &Path) -> bool {
 /// The release `a` (an index's, or [`SHIPPED_RELEASE`]) is older than `b`. Never when either is no `<n>.<n>…` version
 /// (a dev build's `dev`).
 pub fn older(a: &str, b: &str) -> bool {
-    let version =
-        |v: &str| (v.trim().split('.').map(str::parse::<u64>)).collect::<Result<Vec<_>, _>>();
-    matches!((version(a), version(b)), (Ok(a), Ok(b)) if a < b)
+    // "1.0.0-beta" is the same numbers as "1.0.0", a pre-release that sorts before the release.
+    let version = |v: &str| -> Option<(Vec<u64>, String)> {
+        let v = v.trim().trim_start_matches('v');
+        let (base, pre) = match v.split_once('-') {
+            Some((base, pre)) => (base, pre.to_owned()),
+            None => (v, String::new()),
+        };
+        let nums = base
+            .split('.')
+            .map(str::parse::<u64>)
+            .collect::<Result<Vec<_>, _>>()
+            .ok()?;
+        Some((nums, pre))
+    };
+    let (Some((a, ap)), Some((b, bp))) = (version(a), version(b)) else {
+        return false;
+    };
+    let n = a.len().max(b.len());
+    let num = |v: &[u64], i: usize| v.get(i).copied().unwrap_or(0);
+    for i in 0..n {
+        if num(&a, i) != num(&b, i) {
+            return num(&a, i) < num(&b, i);
+        }
+    }
+    if ap.is_empty() != bp.is_empty() {
+        return !ap.is_empty();
+    }
+    ap < bp
 }
 
 /// The index file in `dir`, at most [`MAX_INDEX_BYTES`] of it.

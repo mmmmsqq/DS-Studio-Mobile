@@ -1,4 +1,5 @@
 //! The UPDATES tab (#66), not on the web, which is always current. One page that scrolls, as PROJECT does:
+//! - a bug-report note at the top (the e-mail address and the group number copy on a tap);
 //! - `Version <this>` with `Check now` at its right, and what the check found: the latest version or why it failed;
 //! - for a newer release, `Install <version>` (Android) or `Download <version>` (desktop), its progress in the
 //!   button, and `Release page`; then what the download did;
@@ -31,8 +32,10 @@ const BUTTON_H: f32 = 1.25;
 const BUTTON_W: f32 = 6.0;
 const TOGGLE_H: f32 = 1.5;
 const GAP: f32 = 0.25;
-/// Where this build's source code is published: shown in the About section (empty until the release's URL is set).
-const SOURCE_URL: &str = "";
+/// Where this build's source code is published: the About section's link (a tap opens the browser).
+const SOURCE_URL: &str = "https://github.com/mmmmsqq/DS-Studio-Mobile";
+/// The project's website: the About section's other link.
+const WEBSITE_URL: &str = "https://mmmmsqq.github.io/DS-Studio-Mobile/";
 /// The dividers' alpha (`text`), as PROJECT's.
 const DIVIDER_ALPHA: f32 = 0.18;
 
@@ -182,6 +185,38 @@ impl UpdatesTab {
         };
         let button_w = m.u(BUTTON_W).min((area.width() - m.u(GAP)) / 2.0);
 
+        // Bug reports at the top: how to report one; the e-mail address and the group number copy to the clipboard
+        // on a tap (a rule under each marks it as a link).
+        let wrap = |ui: &Ui, s: &str, band: &mut dyn FnMut(f32) -> Rect| {
+            let font = m.font_id(FontSize::Pt10);
+            let galley = (ui.painter()).layout(s.to_owned(), font, text, area.width());
+            let at = band(galley.size().y);
+            ui.painter().galley(pos2(at.left(), at.top()), galley, text);
+            band(m.u(GAP));
+        };
+        let copy_row = |ui: &Ui, value: &str, band: &mut dyn FnMut(f32) -> Rect| -> bool {
+            let font = m.font_id(FontSize::Pt10);
+            let galley = (ui.painter()).layout(value.to_owned(), font, text, area.width());
+            let at = band(galley.size().y);
+            ui.painter().galley(pos2(at.left(), at.top()), galley, text);
+            let y = at.bottom() + 0.25;
+            let rule = Rect::from_x_y_ranges(area.x_range(), y..=y + 1.0 / m.ppp());
+            ui.painter().rect_filled(rule, 0.0, text.gamma_multiply(0.45));
+            let hit = Rect::from_x_y_ranges(area.x_range(), at.top()..=rule.bottom());
+            band(m.u(GAP));
+            crate::ui::focus::interact(ui, hit, id.with(("about_copy", value)), Sense::click()).clicked()
+        };
+        wrap(ui, "For bug reports, please send how the bug is triggered and what kind of bug it is to:", &mut band);
+        if copy_row(ui, "DSStudio.com@163.com", &mut band) {
+            ui.ctx().copy_text("DSStudio.com@163.com".to_owned());
+        }
+        wrap(ui, "You can also join the group chat for a quick report:", &mut band);
+        if copy_row(ui, "784659703", &mut band) {
+            ui.ctx().copy_text("784659703".to_owned());
+        }
+        wrap(ui, "This is currently a beta version and may contain some bugs. Thank you for your patience.", &mut band);
+        divider(ui, band(m.u(GAP * 2.0)));
+
         // This version and `Check now`.
         let row = band(m.u(HEADER_H));
         let check = Rect::from_x_y_ranges(row.right() - button_w..=row.right(), row.y_range());
@@ -263,17 +298,6 @@ impl UpdatesTab {
             toggle(ui, row, name, &mut settings.sounds_mobile_data);
         }
 
-        // The latest release's notes.
-        if let Some(latest) = status.latest.as_ref().filter(|l| !l.body.trim().is_empty()) {
-            divider(ui, band(m.u(GAP * 2.0)));
-            let header = format!("What's new in {}:", latest.version());
-            line(ui, band(m.u(HEADER_H)), &header, FontSize::Pt12);
-            let font = m.font_id(FontSize::Pt10);
-            let galley = (ui.painter()).layout(notes(&latest.body), font, text, area.width());
-            let at = band(galley.size().y);
-            ui.painter().galley(pos2(at.left(), at.top()), galley, text);
-            band(m.u(GAP * 2.0));
-        }
         // About and the open-source licence (APP-ABOUT.md): what the app is, its licence, the source, the upstream
         // projects and the icon's attribution. A paragraph wraps to the page's width.
         divider(ui, band(m.u(GAP * 2.0)));
@@ -313,13 +337,29 @@ impl UpdatesTab {
         }
         band(m.u(GAP));
         line(ui, band(m.u(HEADER_H)), "Source code", FontSize::Pt12);
-        paragraph(ui, "Source for this version:", &mut band);
-        if !SOURCE_URL.is_empty() {
-            paragraph(ui, SOURCE_URL, &mut band);
+        // A link row: the address with a rule under it, the whole row its tap target; a tap opens the browser.
+        let link = |ui: &Ui, url: &str, band: &mut dyn FnMut(f32) -> Rect| -> bool {
+            let galley =
+                (ui.painter()).layout(url.to_owned(), about_font.clone(), text, area.width());
+            let at = band(galley.size().y);
+            ui.painter().galley(pos2(at.left(), at.top()), galley, text);
+            let y = at.bottom() + 0.25;
+            let rule = Rect::from_x_y_ranges(area.x_range(), y..=y + 1.0 / m.ppp());
+            ui.painter().rect_filled(rule, 0.0, text.gamma_multiply(0.45));
+            let hit = Rect::from_x_y_ranges(area.x_range(), at.top()..=rule.bottom());
+            band(m.u(GAP));
+            crate::ui::focus::interact(ui, hit, id.with(("about_url", url)), Sense::click()).clicked()
+        };
+        if link(ui, SOURCE_URL, &mut band) {
+            action = Some(MainMenuAction::OpenLink(SOURCE_URL.to_owned()));
+        }
+        line(ui, band(m.u(HEADER_H)), "Website", FontSize::Pt12);
+        if link(ui, WEBSITE_URL, &mut band) {
+            action = Some(MainMenuAction::OpenLink(WEBSITE_URL.to_owned()));
         }
         // The three documents open in their own dialog; a rule under the row marks it as a link.
         for (label, doc) in [
-            ("Full licence: LICENSE", crate::ui::views::licence::Doc::Licence),
+            ("Full licence: LICENSE.txt", crate::ui::views::licence::Doc::Licence),
             (
                 "Third-party notices: THIRD_PARTY_NOTICES.md",
                 crate::ui::views::licence::Doc::Notices,

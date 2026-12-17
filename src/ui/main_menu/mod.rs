@@ -2,7 +2,7 @@
 //! screen if that is narrower:
 //! - a header with `Help` at the left, the close X at the right, and centred between them the logo glyph, [`APP_NAME`]
 //!   and our version;
-//! - the tab row `SONGS PROJECT SETTINGS UPDATES` across the panel in equal cells, the active tab underlined in `text`
+//! - the tab row `SONGS PROJECT SETTINGS ABOUT` across the panel in equal cells, the active tab underlined in `text`
 //!   (no UPDATES on the web, which is always current; #66);
 //! - the active tab below.
 //!
@@ -108,7 +108,7 @@ impl Tab {
             Tab::Songs => "SONGS",
             Tab::Project => "PROJECT",
             Tab::Settings => "SETTINGS",
-            Tab::Updates => "UPDATES",
+            Tab::Updates => "ABOUT",
             Tab::ThemeCreator => "THEME CREATOR",
         }
     }
@@ -183,16 +183,19 @@ pub enum MainMenuAction {
     SendToPlaylist(Vec<std::path::PathBuf>),
     /// PROJECT Performance `Clear`: the app's counters start from zero (#124).
     ClearPerformance,
-    /// UPDATES About: show this licence document (`LICENSE`, `THIRD_PARTY_NOTICES.md` or `TRADEMARKS.md`).
+    /// UPDATES About: show this licence document (`LICENSE.txt`, `THIRD_PARTY_NOTICES.md` or `TRADEMARKS.md`).
     AboutDoc(crate::ui::views::licence::Doc),
 }
 
 /// The Help menu's links, after `What's new`: the project's own pages.
 pub const HELP_LINKS: [(&str, &str); 2] = [
-    ("User manual", "https://github.com/daijro/honeydew#readme"),
+    (
+        "User manual",
+        "https://mmmmsqq.github.io/DS-Studio-Mobile/",
+    ),
     (
         "Report a problem",
-        "https://github.com/daijro/honeydew/issues",
+        "https://github.com/mmmmsqq/DS-Studio-Mobile/issues",
     ),
 ];
 

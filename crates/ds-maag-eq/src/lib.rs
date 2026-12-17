@@ -1,4 +1,4 @@
-//! DS Maag EQ：DS Studio Mobile 的五段 Maag 风格 EQ（对齐 Mäag EQ4）。
+//! DS Air EQ：DS Studio Mobile 的五段 Maag 风格 EQ（对齐 Mäag EQ4）。
 //!
 //! 五段一串：10 Hz 低搁架（Sub，最多 +10 dB）、40 Hz 低搁架（Low，最多 +8 dB）、160 Hz 峰值（Mid，最多
 //! +6 dB）、650 Hz 峰值（High，最多 +6 dB）、2.5 k～40 kHz 高搁架（Air，最多 +12 dB，五档可扫），末端一个
@@ -124,9 +124,9 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Maag EQ",
-    word: "MAAG EQ",
-    about: "DS Studio's Maag-style EQ",
+    name: "DS Air EQ",
+    word: "AIR EQ",
+    about: "DS Studio's air EQ",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -254,7 +254,7 @@ fn centre_line(c: &mut Canvas, hz: f32, col: Color) {
 /// `Spec::paint`：标题、频响井（网格 + 0 dB 中线 + Air 段高亮 + 频响曲线）与轴上的刻度。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     // 标题带上的两行字（标题带本身的底在 [`backdrop`] 里画）。
-    c.text(TITLE, 20.0, 5.0, INK, "DS MAAG EQ");
+    c.text(TITLE, 20.0, 5.0, INK, "DS AIR EQ");
     c.text(SUBTITLE, 20.0, 24.0, DIM, "AIR BAND");
 
     // 井：圆角深色底 + 一像素边框。
@@ -399,7 +399,7 @@ pub struct DsMaagEqKind;
 impl Kind for DsMaagEqKind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-maag-eq";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's Maag-style EQ";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's air EQ";
     const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Equalizer];
     const VST3_CLASS_ID: [u8; 16] = *b"DSStudioMaagEq00";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[Vst3SubCategory::Fx, Vst3SubCategory::Eq];

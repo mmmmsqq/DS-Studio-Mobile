@@ -1,4 +1,4 @@
-//! DSP of DS Neutron 4.
+//! DSP of DS Channel 4.
 //!
 //! 通道条顺序（和界面页签一致）：EQ（HP / LP 两只滤波器 + 8 段带增益的均衡 + TONE 倾斜）→ Compressor →
 //! Transient → Exciter → Gate → Width / Pan → Limiter → Mix。

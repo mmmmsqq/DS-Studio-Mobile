@@ -1,9 +1,8 @@
-//! DS Pro-Q 3 的 DSP：十二段参数均衡（九种形状、斜率级联、选中段编辑器、简化动态 EQ、M/S 位置）。
+//! DS Dynamic EQ 的 DSP：十二段参数均衡（九种形状、斜率级联、选中段编辑器、简化动态 EQ、M/S 位置）。
 //!
 //! 十二段的来源：
 //! * 第 1..5 段挂在老参数上（`hp` 高通频点、`ls` 低架增益、`b1f/b1g/b1q` 与 `b2f/b2g/b2q` 两段 Bell、`hs` 高架增益），
 //!   频率 / 形状固定（Low Cut、Low Shelf、Bell、Bell、High Shelf）；
-//! * 第 6..12 段是新增的七段 Bell，各有自己的增益 `g6..g12`，中心频率固定（照截图的频段条：12k / 1.8k / 2.8k /
 //!   5k / 8k / 12k / 18k）；
 //! * **选中段**（`band`，1..12）由共享的 `freq / gain / q / shape / on / slope` 完全接管：在面板上选哪一段，下面
 //!   SHAPE / PLACE / DYN / SLOPE / FREQ / GAIN / Q 改的就是哪一段（同一套参数，一次编一段）；
@@ -115,14 +114,10 @@ pub const SIDE: i32 = 2;
 pub const LEFT: i32 = 3;
 pub const RIGHT: i32 = 4;
 
-/// 第 2 段（Low Shelf）的固定频率（照截图的 200 Hz）。
 pub const LOW_SHELF_HZ: f64 = 200.0;
-/// 第 5 段（High Shelf）的固定频率（照截图的 5.5 kHz）。
 pub const HIGH_SHELF_HZ: f64 = 5_500.0;
-/// 第 6..12 段的固定中心频率（照截图的频段条）。
 pub const EXTRA_CENTERS: [f64; 7] = [12_000.0, 1_800.0, 2_800.0, 5_000.0, 8_000.0, 12_000.0, 18_000.0];
 
-/// 新实例的取值 = 预设 "Vocal Presence"：一打开面板就是截图那条曲线。
 ///
 /// 顺序同 [`PARAMS`]：`hp ls b1f b1g b1q b2f b2g b2q hs out | band freq gain q shape on slope |
 /// dyn_mode thresh range attack release bypass | phase place | g6..g12`。

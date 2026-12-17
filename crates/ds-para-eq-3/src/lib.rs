@@ -1,4 +1,3 @@
-//! DS Para EQ 3：DS Studio 的八段动态参数 EQ（照 FabFilter Pro-Q 3 的页面形态重画的面板）。
 //!
 //! 参数顺序固定为 band1..band8 的增益、选中段（band）、Q、Dyn、Output、Mix：八个频段的中心频率在
 //! [`dsp::CENTERS`] 里定死（63 Hz..8 kHz，一个倍频程一格），增益各按 0.1 dB 存成整数（±180 = ±18 dB），
@@ -40,7 +39,6 @@ const DYN: usize = dsp::DYN_PARAM;
 const OUTPUT: usize = dsp::OUTPUT_PARAM;
 const MIX: usize = dsp::MIX_PARAM;
 
-/// 八个频段的增益起点：照参考图那条「低频切一点、高频抬起来」的曲线（0.1 dB 一格），一打开面板井里就有东西看。
 const STARTS: [i32; BANDS] = [-120, -40, 10, 18, 28, 38, 48, 30];
 
 /// 十三个设置：八个频段的增益（0.1 dB 一格）、选中段、Q（百分之一）、Dyn（%）、输出（0.1 dB 一格）、Mix（%）。
@@ -74,10 +72,10 @@ const TOOLBAR_H: f32 = 50.0;
 const WELL: Rect = Rect::new(16.0, 58.0, 808.0, 286.0);
 
 /// 推子列：井的右段（x 632..824，宽 192）：八个竖直推子一人一条 23 px 宽的车道。
-const BAY: Rect = Rect::new(632.0, 58.0, 192.0, 286.0);
+const BAY: Rect = Rect::new(16.0, 58.0, 192.0, 286.0);
 
 /// 井里画曲线的区域：左留 28 px（dB 刻度在那儿）、上留 22、下留 28（频率刻度），宽 574。
-const PLOT: Rect = Rect::new(44.0, 80.0, 574.0, 236.0);
+const PLOT: Rect = Rect::new(232.0, 80.0, 574.0, 236.0);
 
 /// 井左侧盖掉节点推子轨道的那块底：从井内左缘到推子列的分隔线（留出 2 px 的分隔线，别把它盖掉）。
 const PLOT_BG: Rect = Rect::new(WELL.x + 1.0, WELL.y + 1.0, BAY.x - WELL.x - 2.0, WELL.h - 2.0);
@@ -97,14 +95,14 @@ const GRID_HZ: [f32; 13] =
     [20.0, 30.0, 50.0, 100.0, 200.0, 300.0, 500.0, 1_000.0, 2_000.0, 3_000.0, 5_000.0, 10_000.0, 20_000.0];
 
 /// 八个频段节点的横坐标：`freq_x(CENTERS[i])`（63 Hz..8 kHz 在对数轴上），节点车道的间距约 57.5 px。
-const NODE_X: [f32; BANDS] = [139.3, 196.3, 253.9, 311.5, 369.1, 426.7, 484.3, 541.9];
+const NODE_X: [f32; BANDS] = [327.3, 384.3, 451.9, 519.5, 587.1, 654.7, 712.3, 749.9];
 
 /// 节点推子的行程：和 [`PLOT`] 的上下边对齐，所以推子的位置和画出来的节点完全重合。
 const FADER_TOP: f32 = PLOT.y;
 const FADER_BOT: f32 = 316.0;
 
 /// 右侧推子列的八条车道：x 从 650 起，每条 23.2 px（命中区 22 px 宽，互不重叠），上下 100..306。
-const BAY_FADER_X: [f32; BANDS] = [650.0, 673.2, 696.4, 719.6, 742.8, 766.0, 789.2, 812.4];
+const BAY_FADER_X: [f32; BANDS] = [34.0, 57.2, 80.4, 103.6, 126.8, 150.0, 173.2, 196.4];
 const BAY_FADER_TOP: f32 = 100.0;
 const BAY_FADER_BOT: f32 = 306.0;
 
@@ -183,49 +181,48 @@ const CONTROLS: [Control; 2 * BANDS + 5] = [
     Control::Knob { id: "mix", cx: KNOB_X[3], cy: KNOB_Y, r: KNOB_R, caption: "", bipolar: false },
 ];
 
-/// 旋钮的名字：`paint` 画在旋钮上方；数值由框架画在旋钮下面（`paint` 再按 26 px 重画一遍）。
 const KNOB_LABELS: [(f32, &str); 4] = [(KNOB_X[0], "Q"), (KNOB_X[1], "DYN"), (KNOB_X[2], "OUTPUT"), (KNOB_X[3], "MIX")];
 
 // ---------------------------------------------------------------------------------------------------------------
 // 配色（深灰面板 + Pro-Q 蓝强调，八个频段各自一个颜色）
 
 /// 面板底色：深灰的竖向渐变。
-const PANEL_TOP: Color = Color::rgb(0x2E3033);
-const PANEL_BOTTOM: Color = Color::rgb(0x232528);
+const PANEL_TOP: Color = Color::rgb(0xCCCED1);
+const PANEL_BOTTOM: Color = Color::rgb(0xD7D9DC);
 /// 顶部工具条。
-const TOOLBAR: Color = Color::rgb(0x35373A);
-const TOOLBAR_LINE: Color = Color::rgb(0x1B1D1F);
+const TOOLBAR: Color = Color::rgb(0xC5C7CA);
+const TOOLBAR_LINE: Color = Color::rgb(0xE0E2E4);
 /// 频谱井的底、边与网格。
-const WELL_BG: Color = Color::rgb(0x191A1C);
-const WELL_LINE: Color = Color::rgb(0x3C3F43);
-const GRID: Color = Color::rgb(0x2E3033);
-const GRID_ZERO: Color = Color::rgb(0x4A4D52);
+const WELL_BG: Color = Color::rgb(0xE3E4E6);
+const WELL_LINE: Color = Color::rgb(0xBCBFC3);
+const GRID: Color = Color::rgb(0xCCCED1);
+const GRID_ZERO: Color = Color::rgb(0xADB0B5);
 /// 井右侧推子列的底（比井底再深一点，和曲线区分开）。
-const BAY_BG: Color = Color::rgb(0x151619);
+const BAY_BG: Color = Color::rgb(0xE6E7EA);
 /// 强调色：Pro-Q 蓝（曲线柔光、旋钮弧线、选中读数）。
-const ACCENT: Color = Color::rgb(0x4A9EFF);
+const ACCENT: Color = Color::rgb(0x0054B5);
 /// 面板上的亮字 / 淡字 / 更暗的辅助字。
-const INK: Color = Color::rgb(0xE8EAED);
-const FAINT: Color = Color::rgb(0x8C9198);
-const DIM: Color = Color::rgb(0x62676D);
+const INK: Color = Color::rgb(0x121417);
+const FAINT: Color = Color::rgb(0x676C73);
+const DIM: Color = Color::rgb(0x92979D);
 /// 频段按钮的底与节点的描边。
-const CHIP_BG: Color = Color::rgb(0x2A2C2F);
+const CHIP_BG: Color = Color::rgb(0xD0D2D5);
 /// 频段按钮那一行盖掉框架分段轨道的底色（面板渐变在 y ≈ 368 附近的值）。
-const SEG_BG: Color = Color::rgb(0x26282B);
+const SEG_BG: Color = Color::rgb(0xD4D6D9);
 /// 选中段信息带的底。
-const INFO_BG: Color = Color::rgb(0x232527);
-const NODE_EDGE: Color = Color::rgb(0x141517);
+const INFO_BG: Color = Color::rgb(0xD8DADC);
+const NODE_EDGE: Color = Color::rgb(0xE8E9EB);
 
 /// 八个频段的颜色（红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 粉），节点、按钮、曲线、推子都用这一套。
 const BAND_COLORS: [Color; BANDS] = [
-    Color::rgb(0xE5484D),
-    Color::rgb(0xF76B15),
-    Color::rgb(0xF2C94C),
-    Color::rgb(0x4CC38A),
-    Color::rgb(0x2BB6A3),
-    Color::rgb(0x4A9EFF),
-    Color::rgb(0x9B7BFF),
-    Color::rgb(0xE45BA8),
+    Color::rgb(0xBD1419),
+    Color::rgb(0xF25C00),
+    Color::rgb(0xBA8D06),
+    Color::rgb(0x37B87A),
+    Color::rgb(0x43DAC5),
+    Color::rgb(0x0054B5),
+    Color::rgb(0x200084),
+    Color::rgb(0xA91669),
 ];
 
 /// 2 倍图上的线宽：面板缩到约 0.47 倍显示，2 px 的线缩下来约 1 个设备像素，3–4 px 的描边才立得住。
@@ -260,8 +257,8 @@ const KNOB_LABEL: Font = Font::new(26).bold();
 const KNOB_VALUE: Font = Font::new(26).bold();
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Para EQ 3",
-    word: "PARA EQ 3",
+    name: "DS Parametric EQ",
+    word: "PARAMETRIC EQ",
     about: "DS Studio's dynamic eight-band parametric EQ",
     settings: &SETTINGS,
     version: None,
@@ -437,7 +434,7 @@ fn node(c: &mut Canvas, i: usize, gain_db: f64, selected: bool) {
     }
     c.fill_circle(x, y, 8.0, col);
     c.stroke_circle(x, y, 8.0, 4.0, NODE_EDGE.with_alpha(220));
-    c.fill_circle(x, y, 2.2, Color::rgb(0xFFFFFF).with_alpha(150));
+    c.fill_circle(x, y, 2.2, Color::rgb(0x000000).with_alpha(150));
 }
 
 /// 一根推子的把手在 `col` 里的纵坐标（和框架推子的算法一致：0 = 底部，1 = 顶部）。
@@ -584,7 +581,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     c.text(INFO_SUB, 198.0, 388.7, FAINT, &format!("{} Hz   {gain:+.1} dB   Q {q:.2}", hz_label(hz)));
     c.text_right(TOOL_SUB, 816.0, 392.0, DIM, &format!("DYN {dyn_v}%   OUT {out_db:+.1} dB   MIX {mix_v}%"));
 
-    // 四颗旋钮：名字（26 px）画在旋钮上方；数值（26 px）盖掉框架那行 10 px 的数值，改用同样的强调色重画。
     for (cx, name) in KNOB_LABELS {
         c.text_center(KNOB_LABEL, Rect::new(cx - 50.0, KNOB_LABEL_Y, 100.0, 32.0), FAINT, name);
     }
@@ -599,8 +595,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
 
     // 工具条：左边名字，中间选中段读数（Pro-Q 的预设框位置），右边输出 / 干湿 / Dyn。
     // 44 px 的名字 + 20 px 的小字把 50 px 的工具条填满了：名字往上抬 7.5 px，小字贴着下缘。
-    c.fill_circle(26.0, 25.0, 7.0, ACCENT);
-    c.text(TITLE, 38.0, -7.5, INK, "DS PARA EQ 3");
     c.text(TOOL_SUB, 39.0, 30.0, FAINT, "DYNAMIC 8-BAND PARAMETRIC");
     let field = Rect::new(330.0, 4.0, 254.0, 42.0);
     c.fill_rrect(field, 6.0, CHIP_BG);

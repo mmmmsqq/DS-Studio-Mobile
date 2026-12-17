@@ -4,8 +4,6 @@
 //! Output（-240..120，即 -24.0..12.0 dB，按 0.1 dB 存）、Mix（0..100%）。
 //! DSP 内联在本 crate 的 [`dsp`] 里（双包络差分），不碰共享的 `ds-dsp`。
 //!
-//! 外观照 EPSM「DS LEVEL」分类里的 *Choongtai Transient Shaper*（截图 `电平/Screenshot_…12-32-08-806`）：
-//! 近黑炭灰面板，强调色换成那一族里的黄绿（截图里旋钮弧线和发光点都是绿的）；顶上一条标题带，
 //! 下面一整块近黑的井画包络——淡灰的原始包络 + 绿线塑形后的包络，井里标出起音位置；最底下一块
 //! 「TRANSIENT DESIGNER」组板放四个旋钮。参数 id / 范围 / 默认值都没动。
 
@@ -67,7 +65,6 @@ const RISE: f32 = 0.16;
 const HEAD_H: f32 = 24.0;
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色（照截图：近黑炭灰底 + 黄绿强调）
 
 /// 面板底色：近黑暖炭灰的竖向渐变。
 const PANEL_TOP: Color = Color::rgb(0x262626);
@@ -79,7 +76,6 @@ const HEAD_LINE: Color = Color::rgb(0x3A3A3A);
 const WELL_BG: Color = Color::rgb(0x101010);
 const WELL_LINE: Color = Color::rgb(0x2C2C2C);
 const GRID: Color = Color::rgb(0x242424);
-/// 强调色：黄绿（截图里 Transient Shaper 的旋钮弧线与发光点就是这个色）。
 const ACCENT: Color = Color::rgb(0xA9D14E);
 /// 井里的原始包络线。
 const ORIG: Color = Color::rgb(0x4A4A4A);

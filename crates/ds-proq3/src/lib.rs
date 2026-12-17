@@ -1,8 +1,5 @@
-//! DS Pro-Q 3：DS Studio 的十二段动态参数均衡。面板照 EPSM「Pro-Q 3」的截图重画（白底浅色界面）。
 //!
-//! ## 页面（840×550，按截图的 1756 px 宽面板等比缩到 0.478 倍）
-//! * 顶栏：绿色字标 + "PRO-Q 3"、白底预设框（四个工厂预设的按钮由框架铺进卡片，这里在 [`paint`] 里照同样的位置
-//!   重画成浅色；下拉箭头与 "Vocal · preset 1/4" 也画上）、心形 / 上一预设 / 下一预设 / MIDI / MODE: Zero Latency、
+//! * 顶栏：绿色字标 + "DYNAMIC EQ"、白底预设框（四个工厂预设的按钮由框架铺进卡片，这里在 [`paint`] 里照同样的位置
 //!   IN / OUT 电平条（真实输入 / 输出峰值，来自 [`Meters`]）；
 //! * 频响井：白底、10 Hz..20 kHz 对数网格（10/20/50/100/200/500/1k/2k/5k/10k/20k 的竖线）与 ±12/±6/0 dB 横线、
 //!   蓝色合成频响曲线（与 DSP 同一套双二阶系数）、选中段自己的彩色响应线、十二个彩色频段节点（没作用的段画灰点）、
@@ -13,12 +10,11 @@
 //!   BAND OFF | BAND ON、SOLO（只画）、DYN 五格（Compress / Expand / Dyn Off / Auto Thr / Ext SC）、SLOPE 六格
 //!   （6 dB/oct … Brickwall）、FREQ / GAIN / Q 三颗大旋钮、DYNAMIC EQ 四颗小旋钮（THRESH / RANGE / ATTACK / RELEASE）；
 //! * 底卡：OUTPUT 旋钮、SCALE（只画，100%）、PAN（只画，Centre）、AUTO GAIN（只画）、DYN ON | DYN BYPASS、
-//!   PHASE OFF | PHASE INV、UNDO / REDO / A / B / A/B / EQ MATCH / ANALYZER / MIDI LEARN / GAIN-Q /
+//!   PHASE OFF | PHASE INV、UNDO / REDO / A / B / A/B / SPECTRUM MATCH / ANALYZER / MIDI LEARN / GAIN WIDTH /
 //!   100% / 125% / 150%（只画，100% 亮）与右下 "Zero Latency"。
 //!
 //! 两行九格的 SHAPE 用一个小技巧做命中：ds-kit 的分段控件只能排一行，所以每个形状按钮铺一条
 //! `Segments`，`names` 只给它前 `v+1` 个名字、`x0` 往左退 `v` 格——最后一格正好落在按钮上，更早的格子被后加的
-//! 控件盖住（`CONTROLS` 里按形状编号从大到小排）。`paint` 最后把整块重画成两行。
 //!
 //! ## 参数（32 个，上限；老 id 与顺序都在最前）
 //! 老参数：`hp` 高通频点、`ls` 低架增益、`b1f/b1g/b1q` 与 `b2f/b2g/b2q` 两段 Bell、`hs` 高架增益、`out` 输出。
@@ -86,7 +82,6 @@ const DYN_BYPASS_NAMES: [&str; 2] = ["Dyn On", "Dyn Bypass"];
 const PHASE_NAMES: [&str; 2] = ["Normal", "Invert"];
 const BAND_NAMES: [&str; BANDS] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 
-/// 四个工厂预设：名字 + 32 个整数（顺序同 `SETTINGS`）。第一个就是新实例的默认值（照截图那条曲线）。
 const PRESETS: &[(&str, &[i32])] = &[
     ("Vocal Presence", &DEFAULTS),
     // 全平：选中段是 20 Hz 的 Low Cut，几乎不起作用。
@@ -98,18 +93,16 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 页面尺寸与布局（840×550；截图的 1756 px 宽面板 × 0.478）
 
 const SIZE: (u32, u32) = (840, 550);
 
 /// 顶栏高度（预设框底边在 40，分隔线在 41）。
 const BAR_H: f32 = 41.0;
 
-/// 预设卡片：框架把预设按钮画在这张卡里，`paint` 用同样的布局重画成白底。
-const PRESET_CARD: Card = Card { x0: 176.0, x1: 440.0, y0: 2.5, y1: 40.0, heading: "" };
+const PRESET_CARD: Card = Card { x0: 560.0, x1: 824.0, y0: 2.5, y1: 40.0, heading: "" };
 const CARDS: [Card; 1] = [PRESET_CARD];
 /// 预设框（= 卡片矩形）。
-const PRESET_BOX: Rect = Rect::new(176.0, 2.5, 264.0, 37.5);
+const PRESET_BOX: Rect = Rect::new(560.0, 2.5, 264.0, 37.5);
 
 /// 频响井：宽 828、高 255。
 const GRAPH: Rect = Rect::new(6.0, 45.0, 828.0, 255.0);
@@ -182,10 +175,10 @@ const CONTROLS: [Control; 24] = [
     Control::Knob { id: "freq", cx: 58.0, cy: 416.0, r: 19.0, caption: "", bipolar: false },
     Control::Knob { id: "gain", cx: 148.0, cy: 416.0, r: 19.0, caption: "", bipolar: true },
     Control::Knob { id: "q", cx: 238.0, cy: 416.0, r: 19.0, caption: "", bipolar: false },
-    Control::Knob { id: "dyn_thresh", cx: 705.0, cy: 375.0, r: 12.5, caption: "", bipolar: false },
-    Control::Knob { id: "dyn_range", cx: 787.0, cy: 375.0, r: 12.5, caption: "", bipolar: false },
-    Control::Knob { id: "dyn_attack", cx: 705.0, cy: 422.0, r: 12.5, caption: "", bipolar: false },
-    Control::Knob { id: "dyn_release", cx: 787.0, cy: 422.0, r: 12.5, caption: "", bipolar: false },
+    Control::Knob { id: "dyn_thresh", cx: 668.0, cy: 408.0, r: 12.5, caption: "", bipolar: false },
+    Control::Knob { id: "dyn_range", cx: 714.0, cy: 408.0, r: 12.5, caption: "", bipolar: false },
+    Control::Knob { id: "dyn_attack", cx: 760.0, cy: 408.0, r: 12.5, caption: "", bipolar: false },
+    Control::Knob { id: "dyn_release", cx: 806.0, cy: 408.0, r: 12.5, caption: "", bipolar: false },
     Control::Knob { id: "out", cx: 246.0, cy: 474.0, r: 11.0, caption: "", bipolar: true },
     Control::Segments { id: "place", x0: 334.0, x1: 497.0, y: 392.0, names: &PLACE_NAMES },
     Control::Segments { id: "on", x0: 505.0, x1: 597.0, y: 392.0, names: &ON_NAMES },
@@ -198,41 +191,41 @@ const CONTROLS: [Control; 24] = [
 // ---------------------------------------------------------------------------------------------------------------
 // 配色与字号（浅色 Pro-Q 页面）
 
-const PANEL: Color = Color::rgb(0xECECED);
-const CARD: Color = Color::rgb(0xF1F1F2);
-const CARD_LINE: Color = Color::rgb(0xD5D6D9);
-const WELL: Color = Color::rgb(0xFFFFFF);
-const WELL_LINE: Color = Color::rgb(0xCFD1D4);
-const GRID: Color = Color::rgb(0xEDEEF0);
-const GRID_ZERO: Color = Color::rgb(0xD7D9DC);
-const BTN: Color = Color::rgb(0xE5E5E7);
-const BTN_LINE: Color = Color::rgb(0xCFD0D3);
+const PANEL: Color = Color::rgb(0x121213);
+const CARD: Color = Color::rgb(0x0D0D0E);
+const CARD_LINE: Color = Color::rgb(0x26272A);
+const WELL: Color = Color::rgb(0x000000);
+const WELL_LINE: Color = Color::rgb(0x2B2D30);
+const GRID: Color = Color::rgb(0x0F1012);
+const GRID_ZERO: Color = Color::rgb(0x232528);
+const BTN: Color = Color::rgb(0x18181A);
+const BTN_LINE: Color = Color::rgb(0x2C2D30);
 /// 强调色：Pro-Q 蓝（选中按钮、频段条选中、曲线、旋钮弧线）。
-const BLUE: Color = Color::rgb(0x2F7DF6);
-const INK: Color = Color::rgb(0x24272B);
-const DIM: Color = Color::rgb(0x70757C);
-const FAINT: Color = Color::rgb(0x9DA2A8);
-const LABEL: Color = Color::rgb(0x4B4F55);
-const WHITE: Color = Color::rgb(0xFFFFFF);
-const NODE_EDGE: Color = Color::rgb(0x3A3D42);
-const NODE_OFF: Color = Color::rgb(0xB4B9BF);
-const TEAL: Color = Color::rgb(0x1E8E6E);
-const TITLE_INK: Color = Color::rgb(0x25282C);
+const BLUE: Color = Color::rgb(0x0155D8);
+const INK: Color = Color::rgb(0xD4D7DB);
+const DIM: Color = Color::rgb(0x83888F);
+const FAINT: Color = Color::rgb(0x575C62);
+const LABEL: Color = Color::rgb(0xAAAEB4);
+const WHITE: Color = Color::rgb(0x000000);
+const NODE_EDGE: Color = Color::rgb(0xBDC0C5);
+const NODE_OFF: Color = Color::rgb(0x40454B);
+const TEAL: Color = Color::rgb(0x6DE5C3);
+const TITLE_INK: Color = Color::rgb(0xD3D6DA);
 
 /// 十二个频段的颜色（红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 品红 / 棕 / 橄榄 / 绿 / 粉），节点、频段条圆点、选中段曲线用。
 const BAND_COLORS: [Color; BANDS] = [
-    Color::rgb(0xE5484D),
-    Color::rgb(0xF76B15),
-    Color::rgb(0xF2C94C),
-    Color::rgb(0x4CC38A),
-    Color::rgb(0x2BB6A3),
-    Color::rgb(0x4A9EFF),
-    Color::rgb(0x9B7BFF),
-    Color::rgb(0xD45BC4),
-    Color::rgb(0xA8794A),
-    Color::rgb(0x8FA83C),
-    Color::rgb(0x57B85B),
-    Color::rgb(0xE45BA8),
+    Color::rgb(0xBD1419),
+    Color::rgb(0xF25C00),
+    Color::rgb(0xBA8D06),
+    Color::rgb(0x37B87A),
+    Color::rgb(0x43DAC5),
+    Color::rgb(0x0054B5),
+    Color::rgb(0x200084),
+    Color::rgb(0xA92698),
+    Color::rgb(0xB98653),
+    Color::rgb(0xACC753),
+    Color::rgb(0x43AC47),
+    Color::rgb(0xA91669),
 ];
 
 const TITLE: Font = Font::new(20).bold();
@@ -431,7 +424,6 @@ fn parse(k: usize, s: &str) -> Option<i32> {
 // ---------------------------------------------------------------------------------------------------------------
 // 绘制
 
-/// 频率 → 频响井里的横坐标：1 kHz 在 510，十倍频程 220 px（与截图一致）。
 fn freq_x(hz: f32) -> f32 {
     510.0 + 220.0 * (hz.max(1.0) / 1000.0).log10()
 }
@@ -445,7 +437,7 @@ fn db_y(db: f32) -> f32 {
 fn button(c: &mut Canvas, r: Rect, label: &str, on: bool, f: Font) {
     if on {
         c.fill_rrect(r, 4.0, BLUE);
-        c.stroke_rrect(r.inset(0.4), 3.6, 0.8, Color::rgb(0x2468D8));
+        c.stroke_rrect(r.inset(0.4), 3.6, 0.8, Color::rgb(0x2069E2));
     } else {
         c.fill_rrect(r, 4.0, BTN);
         c.stroke_rrect(r.inset(0.4), 3.6, 0.8, BTN_LINE);
@@ -491,13 +483,13 @@ fn node(c: &mut Canvas, x: f32, y: f32, col: Color, selected: bool, active: bool
         c.fill_circle(x, y, 3.6, col);
     } else {
         c.fill_circle(x, y, 3.2, NODE_OFF);
-        c.fill_circle(x, y, 1.5, Color::rgb(0x91969D));
+        c.fill_circle(x, y, 1.5, Color::rgb(0x62676E));
     }
 }
 
 /// 顶栏的 IN / OUT 电平条（-60..0 dBFS 从底往上填）。
 fn meter(c: &mut Canvas, r: Rect, db: f32) {
-    c.fill_rrect(r, 2.5, Color::rgb(0xE8E9EB));
+    c.fill_rrect(r, 2.5, Color::rgb(0x141517));
     c.stroke_rrect(r.inset(0.4), 2.2, 0.8, BTN_LINE);
     let n = ((db.clamp(-60.0, 0.0) + 60.0) / 60.0).clamp(0.0, 1.0);
     let h = ((r.h - 3.0) * n).round();
@@ -580,7 +572,7 @@ fn graph(c: &mut Canvas, v: &[i32], cfgs: &[BandCfg; BANDS], sel: usize) {
     let (sc_s, post_s, prf_s) = ("SC", "POST", "PRF");
     let total = c.text_width(GRAPH_F, sc_s) + 6.0 + c.text_width(GRAPH_F, post_s) + 6.0 + c.text_width(GRAPH_F, prf_s);
     let mut x = 828.0 - total;
-    c.text(GRAPH_F, x, 46.5, Color::rgb(0x6E9FD0), sc_s);
+    c.text(GRAPH_F, x, 46.5, Color::rgb(0x2B6095), sc_s);
     x += c.text_width(GRAPH_F, sc_s) + 6.0;
     c.text(GRAPH_F, x, 46.5, DIM, post_s);
     x += c.text_width(GRAPH_F, post_s) + 6.0;
@@ -596,10 +588,10 @@ fn pills(c: &mut Canvas, cfgs: &[BandCfg; BANDS], sel: usize) {
         let r = Rect::new(PILL_X0 + i as f32 * w + 1.1, PILL_Y + 0.7, w - 2.2, 16.6);
         let chosen = i == sel;
         if chosen {
-            c.fill_rrect(r, 4.5, BLUE);
+            c.fill_rect(r, BLUE);
         } else {
-            c.fill_rrect(r, 4.5, BTN);
-            c.stroke_rrect(r.inset(0.4), 4.1, 0.8, BTN_LINE);
+            c.fill_rect(r, BTN);
+            c.fill_rect(Rect::new(r.x, r.bottom() - 1.5, r.w, 1.5), BTN_LINE);
         }
         c.fill_circle(r.x + 6.4, r.cy(), 2.7, BAND_COLORS[i]);
         let s = format!("{}: {}", i + 1, hz_short(cfgs[i].freq as f32));
@@ -612,16 +604,11 @@ fn pills(c: &mut Canvas, cfgs: &[BandCfg; BANDS], sel: usize) {
     }
 }
 
-/// 顶栏：字标、预设框（盖掉框架的深色卡片 + 按钮，按同样的位置重画）、右上静态按钮、IN / OUT 电平条。
 fn top_bar(c: &mut Canvas, v: &[i32], levels: Levels) {
-    // 字标。
-    c.fill_circle(11.5, 21.0, 5.2, TEAL);
-    c.fill_circle(9.8, 19.4, 1.8, Color::rgb(0x63C6A6).with_alpha(230));
-    c.text(TITLE, 23.0, 7.0, TITLE_INK, "PRO-Q 3");
 
     // ---- 预设框：白底圆角框 ----
-    c.fill_rrect(PRESET_BOX, 5.5, WELL);
-    c.stroke_rrect(PRESET_BOX.inset(0.4), 5.1, 0.8, WELL_LINE);
+    c.fill_rrect(PRESET_BOX, 1.5, WELL);
+    c.stroke_rrect(PRESET_BOX.inset(0.4), 1.1, 0.8, WELL_LINE);
 
     // 与 ds-kit `view.rs::preset_buttons` 完全相同的排布：从卡片 x0+8 起，宽 = text_width(10 号粗体)+12、
     // 间隔 4、放不下换到下一行（行高 20）。
@@ -642,7 +629,6 @@ fn top_bar(c: &mut Canvas, v: &[i32], levels: Levels) {
     }
     // 下拉箭头。
     c.fill_polygon(&[(423.0, 13.0), (431.0, 13.0), (427.0, 18.5)], DIM);
-    // 副标题：`Vocal · preset 1/4`（照截图的 "Vocal · preset 1/20" 写法，数字换成实际的 4 个预设）。
     let sub = match current {
         Some(i) => {
             let name = PRESETS[i].0;
@@ -663,18 +649,17 @@ fn top_bar(c: &mut Canvas, v: &[i32], levels: Levels) {
     // 心形。
     let hr = small(c, 448.0, 468.0);
     let (hx, hy) = (hr.cx(), hr.cy() + 0.4);
-    c.fill_circle(hx - 2.1, hy - 1.2, 2.5, Color::rgb(0x4B4F55));
-    c.fill_circle(hx + 2.1, hy - 1.2, 2.5, Color::rgb(0x4B4F55));
-    c.fill_polygon(&[(hx - 4.5, hy + 0.1), (hx + 4.5, hy + 0.1), (hx, hy + 5.6)], Color::rgb(0x4B4F55));
+    c.fill_circle(hx - 2.1, hy - 1.2, 2.5, Color::rgb(0xAAAEB4));
+    c.fill_circle(hx + 2.1, hy - 1.2, 2.5, Color::rgb(0xAAAEB4));
+    c.fill_polygon(&[(hx - 4.5, hy + 0.1), (hx + 4.5, hy + 0.1), (hx, hy + 5.6)], Color::rgb(0xAAAEB4));
     // 上一 / 下一：尖括号形箭头。
     for (x0, x1, right) in [(474.0f32, 492.0f32, false), (498.0, 516.0, true)] {
         let r = small(c, x0, x1);
         let (cx, cy) = (r.cx(), r.cy());
         let (tip, back) = if right { (cx + 2.2, cx - 1.8) } else { (cx - 2.2, cx + 1.8) };
-        c.line(back, cy - 3.6, tip, cy, 1.4, Color::rgb(0x4B4F55));
-        c.line(back, cy + 3.6, tip, cy, 1.4, Color::rgb(0x4B4F55));
+        c.line(back, cy - 3.6, tip, cy, 1.4, Color::rgb(0xAAAEB4));
+        c.line(back, cy + 3.6, tip, cy, 1.4, Color::rgb(0xAAAEB4));
     }
-    // MIDI 按钮（截图里是一个小图标按钮，这里写 MIDI）。
     let mr = small(c, 522.0, 578.0);
     let mw = c.text_width(BTN_F, "MIDI");
     c.text_mid(BTN_F, mr.cx() - mw / 2.0, mr.cy() + 0.3, INK, "MIDI");
@@ -692,8 +677,6 @@ fn top_bar(c: &mut Canvas, v: &[i32], levels: Levels) {
 
 /// `Spec::paint`：顶栏、频响井、频段条、控制卡、底卡。
 ///
-/// 旋钮本身与它们的拖拽 / 滚轮 / 右键菜单由框架画（`CONTROLS` 的 `Knob`），这里只把框架的数值行盖掉、按截图的
-/// 位置重画名字与读数；分段控件同理——命中格由框架铺，按钮与文字在这里画。
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let get = |k: usize| v.get(k).copied().unwrap_or(DEFAULTS[k]);
     let sel = selected_band(v);
@@ -716,7 +699,7 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
         active
     );
     let hw = c.text_width(HEAD_F, &head);
-    c.text(HEAD_F, (452.0 - hw / 2.0).max(12.0), 332.0, Color::rgb(0x34383D), &head);
+    c.text(HEAD_F, (452.0 - hw / 2.0).max(12.0), 332.0, Color::rgb(0xC2C6CB), &head);
     // + BAND / DEL / INV（只画）。
     for (x, w, label) in [(670.0f32, 36.0f32, "+ BAND"), (713.0, 34.0, "DEL"), (754.0, 44.0, "INV")] {
         button(c, Rect::new(x, 332.5, w, 17.0), label, false, BTN_F);
@@ -757,12 +740,12 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
 
     // DYNAMIC EQ：标题 + 四颗小旋钮的名字 / 读数。
     let dyn_f = Font::new(9).bold();
-    c.text(dyn_f, 656.0, 350.5, LABEL, "DYNAMIC EQ");
+    c.text(dyn_f, 654.0, 350.5, LABEL, "DYNAMIC EQ");
     for (cx, cy, id, name) in [
-        (705.0f32, 375.0f32, DYN_THRESH, "THRESH"),
-        (787.0, 375.0, DYN_RANGE, "RANGE"),
-        (705.0, 422.0, DYN_ATTACK, "ATTACK"),
-        (787.0, 422.0, DYN_RELEASE, "RELEASE"),
+        (668.0f32, 408.0f32, DYN_THRESH, "THRESH"),
+        (714.0, 408.0, DYN_RANGE, "RANGE"),
+        (760.0, 408.0, DYN_ATTACK, "ATTACK"),
+        (806.0, 408.0, DYN_RELEASE, "RELEASE"),
     ] {
         let top = cy + 12.5 + 2.0;
         c.fill_rect(Rect::new(cx - 46.0, top, 92.0, 19.0), CARD);
@@ -807,10 +790,10 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
         ("A", 126.0, 150.0, false),
         ("B", 157.0, 180.0, false),
         ("A/B", 185.0, 228.0, false),
-        ("EQ MATCH", 238.0, 306.0, false),
+        ("SPECTRUM MATCH", 238.0, 306.0, false),
         ("ANALYZER", 315.0, 378.0, false),
         ("MIDI LEARN", 386.0, 466.0, false),
-        ("GAIN-Q", 475.0, 520.0, false),
+        ("GAIN WIDTH", 475.0, 520.0, false),
         ("100%", 529.0, 568.0, true),
         ("125%", 574.0, 612.0, false),
         ("150%", 618.0, 652.0, false),
@@ -827,17 +810,17 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
 fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect(panel, PANEL);
     c.fill_rect(Rect::new(0.0, BAR_H, panel.w, 1.0), CARD_LINE);
-    c.fill_rrect(GRAPH, 5.0, WELL);
-    c.stroke_rrect(GRAPH.inset(0.5), 4.5, 1.0, WELL_LINE);
-    c.fill_rrect(CONTROL_CARD, 6.0, CARD);
-    c.stroke_rrect(CONTROL_CARD.inset(0.5), 5.5, 1.0, CARD_LINE);
-    c.fill_rrect(FOOT_CARD, 6.0, CARD);
-    c.stroke_rrect(FOOT_CARD.inset(0.5), 5.5, 1.0, CARD_LINE);
+    c.fill_rrect(GRAPH, 1.5, WELL);
+    c.stroke_rrect(GRAPH.inset(0.5), 1.0, 1.0, WELL_LINE);
+    c.fill_rrect(CONTROL_CARD, 1.5, CARD);
+    c.stroke_rrect(CONTROL_CARD.inset(0.5), 1.0, 1.0, CARD_LINE);
+    c.fill_rrect(FOOT_CARD, 1.5, CARD);
+    c.stroke_rrect(FOOT_CARD.inset(0.5), 1.0, 1.0, CARD_LINE);
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Pro-Q 3",
-    word: "PRO-Q 3",
+    name: "DS Dynamic EQ",
+    word: "DYNAMIC EQ",
     about: "DS Studio's 12-band dynamic parametric EQ",
     settings: &SETTINGS,
     version: None,

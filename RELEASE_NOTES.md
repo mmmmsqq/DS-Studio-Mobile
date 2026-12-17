@@ -1,16 +1,17 @@
-Honeydew 0.5.6 brings back 0.5.3's steadier Android audio as the new Stable sound mode, makes exports faster, adds fade handles on playlist clips, key detection and better time-stretching, and many fixes from the issue tracker.
+DS Studio Mobile 1.0.0 Beta：采用 0.5.3 的稳定 Android 音频作为新的「稳定」声音模式，导出更快，音频片段加入淡入淡出把手，加入调性检测和更好的时间伸缩，并修复了问题跟踪器中的许多问题。
 
-- Android sound. A new Sound mode setting with Stable, the default, and Low latency. Stable uses Android's normal audio mode as 0.5.3 did, for lower CPU use and fewer crackles, and screen recorders can capture Honeydew again (#205, #209, #183, #184, #193, #200, #145).
-- CPU. Effects on silent channels and idle SoundFont Players rest until sound reaches them again, and analyzers only run while their panel is open, thanks to tw12992 (#189, #183, #184).
-- Bluetooth. At small buffer sizes the playhead and meters stay in step with Bluetooth headphones (#145).
-- Export. Exports render on their own thread, so they finish faster and show a progress bar with a cancel button. The silent tail ends after 2 seconds instead of 30, and a new Sample rate choice renders a 22,050 Hz project at 44.1 or 48 kHz (#198, #200, #181).
-- Time-stretch. Synced audio clips stretch with Signalsmith Stretch on desktop and phones, so loops keep their sound at other tempos (#210, #213).
-- Playlist. A selected audio clip has fade-in and fade-out handles on its top edge, Copy in the clip menu closes the menu and says Copied, and copied clips can be pasted into another song (#216, #148, #208).
-- Key detection. Detect key in an audio clip's More menu and in the audio clip editor tells you a sample's key and scale (#206, #162).
-- Slides. After a slide note, the next note glides on from where the slide ended, in MiniSynth, GMSynth, SuperSaw, DW Sampler and 3x Osc, thanks to tw12992 (#201).
-- Play notes that started earlier. A new setting, off by default, plays the notes that began before the playhead when you start in the middle of a song, thanks to tw12992 (#199).
-- Rack. Tapping a send's name opens the channel it sends to (#183, #184).
-- Browsers. My Files in the sample picker lists every folder of your user folder (#188, #191).
-- Sound library. On Android the app asks before downloading the sound library, and Settings can download or remove it (#190).
-- Loading. A loading screen shows at start and while a stretched clip renders (#187).
-- Lemon plugins. Updated to the latest Lemon Studio, Citrus's Vol > Env no longer silences an operator, and a song with damaged plugin data no longer crashes the app (#194, #215, #180).
+- Android 声音。新增「声音模式」设置：稳定（默认）与低延迟。稳定模式使用 Android 的普通音频模式，CPU 占用更低、爆音更少，录屏也能重新录到声音（#205、#209、#183、#184、#193、#200、#145）。
+- CPU。静音通道上的效果器和空闲的 SoundFont Player 会休眠直到有声音传来，分析器只在面板打开时运行，感谢 tw12992（#189、#183、#184）。
+- 蓝牙。小块缓冲区下播放头和电平表能与蓝牙耳机保持同步（#145）。
+- 导出。导出在独立线程渲染，速度更快，并显示带取消按钮的进度条；静音尾巴从 30 秒缩到 2 秒；新增采样率选项，可把 22,050 Hz 工程渲染为 44.1 或 48 kHz（#198、#200、#181）。
+- 时间伸缩。桌面和手机上的同步音频片段用 Signalsmith Stretch 伸缩，循环在其他速度下也能保持音色（#210、#213）。
+- 播放列表。选中的音频片段顶部有淡入、淡出把手；片段菜单的「复制」关闭菜单并提示「已复制」，复制的片段可粘贴到另一个工程（#216、#148、#208）。
+- 调性检测。音频片段的「更多」菜单和音频片段编辑器里可以检测一个采样的调性和音阶（#206、#162）。
+- 滑音。滑音音符之后的音符从滑音结束处继续滑动，适用于 MiniSynth、GMSynth、SuperSaw、DW Sampler 和 3x Osc，感谢 tw12992（#201）。
+- 播放开始前已开始的音符。新增设置（默认关闭）：从歌曲中间开始播放时，播放头之前开始的音符也会播放，感谢 tw12992（#199）。
+- 机架。点发送的名字会打开它送往的通道（#183、#184）。
+- 浏览器。采样选择器的「我的文件」列出用户文件夹里的所有文件夹（#188、#191）。
+- 音色库。Android 上下载音色库前会先询问，设置里可以下载或移除（#190）。
+- 加载。启动时和拉伸片段渲染时显示加载画面（#187）。
+- Lemon 插件。更新到最新 Lemon Studio，Citrus 的 Vol > Env 不再让振荡器静音，插件数据损坏的工程不再导致崩溃（#194、#215、#180）。
+- DS Studio Mobile 的改动：20 个内置插件改用中性的独立名称、中文界面与翻译、开源许可与关于页面、内置物理建模电吉他 Facet 等。

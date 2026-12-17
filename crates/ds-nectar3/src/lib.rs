@@ -1,9 +1,8 @@
-//! DS Nectar 3：DS Studio 的 人声链（照 EPSM「Choongtai Nectar 3」截图排的页面）。
 //!
 //! 32 个参数，DSP 在 [`dsp`]（`Chain`）：高通 → 3 段 EQ → 压缩 1 / 压缩 2（并联）→ 去齿 → 门限 →
 //! 饱和 → 音高（移调 / 校正 / 共振峰 / 三声部和声）→ 延迟 → 混响 → ALM 限幅 → 声像/宽度 → 总干湿。
 //!
-//! 页面 840×560：顶部 NECTAR 3 字标 + 预设框（Clean Lead Vocal 等）+ Vintage / Modern / Dialogue 三个
+//! 页面 840×560：顶部 VOCAL 3 字标 + 预设框（Clean Lead Vocal 等）+ Vintage / Modern / Dialogue 三个
 //! 模式按钮；第二行 10 个模块卡（PITCH / EQ 1 / COMP 1 / COMP 2 / DE-ESSER / GATE / SAT / REVERB /
 //! DELAY / HARMONY，`Segments` 切换 MODULE）；中部 3 行 9 列共 27 个旋钮（一参数一旋钮）；右侧
 //! ALM · LIMITER 窄条（ALM TARGET / CEILING 两根推子 + PAN / WIDTH 两个旋钮 + IN / OUT 电平表）；
@@ -78,7 +77,7 @@ const MODULE_SEG: (f32, f32, f32) = (8.0, 832.0, 52.0);
 
 /// 中部 27 个旋钮：3 行 × 9 列（按参数下标 0..26 的顺序排，跳过 module）。
 const KNOB_CX: [f32; 9] = [42.0, 108.0, 174.0, 240.0, 306.0, 372.0, 438.0, 504.0, 570.0];
-const KNOB_CY: [f32; 3] = [150.0, 250.0, 350.0];
+const KNOB_CY: [f32; 3] = [350.0, 250.0, 150.0];
 const KNOB_R: f32 = 20.0;
 
 /// 旋钮短名（框架画在旋钮下面，66 px 间距下不叠字）。
@@ -124,19 +123,18 @@ const CONTROLS: [Control; 32] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：照截图——深色面板 + 橙色强调（Nectar 3 的暖橙）。
 
-const PANEL_TOP: Color = Color::rgb(0x23262B);
-const PANEL_BOTTOM: Color = Color::rgb(0x15171A);
-const HEAD: Color = Color::rgb(0x2B2F35);
-const HEAD_LINE: Color = Color::rgb(0x3A3F47);
-const ACCENT: Color = Color::rgb(0xF2922C);
-const ACCENT_DIM: Color = Color::rgb(0x7A4A16);
-const INK: Color = Color::rgb(0xE8E4DD);
-const DIM: Color = Color::rgb(0x8E9399);
-const WELL_BG: Color = Color::rgb(0x0E0F12);
-const WELL_LINE: Color = Color::rgb(0x33373E);
-const GRID: Color = Color::rgb(0x23262B);
+const PANEL_TOP: Color = Color::rgb(0xD4D7DC);
+const PANEL_BOTTOM: Color = Color::rgb(0xE5E7EA);
+const HEAD: Color = Color::rgb(0xCACED4);
+const HEAD_LINE: Color = Color::rgb(0xB7BDC6);
+const ACCENT: Color = Color::rgb(0xDB7305);
+const ACCENT_DIM: Color = Color::rgb(0xEDB981);
+const INK: Color = Color::rgb(0x221E17);
+const DIM: Color = Color::rgb(0x666B71);
+const WELL_BG: Color = Color::rgb(0xEDEEF1);
+const WELL_LINE: Color = Color::rgb(0xC1C5CC);
+const GRID: Color = Color::rgb(0xD4D7DC);
 
 const TITLE: Font = Font::new(26).bold();
 const GROUP: Font = Font::new(13).bold();
@@ -296,7 +294,6 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
     let get = |k: usize| v.get(k).copied().unwrap_or(0);
 
     // 标题带字标
-    c.text(TITLE, 18.0, 12.0, ACCENT, "NECTAR 3");
     // 三个模式按钮（Vintage / Modern / Dialogue：画成小胶囊）
     for &(cx, name) in MODE_LABELS.iter() {
         let w = c.text_width(GROUP, name) + 14.0;
@@ -336,7 +333,7 @@ fn draw_keyboard(c: &mut Canvas) {
     for oct in 0..2 {
         for &off in white.iter() {
             let _midi = 48 + oct * 12 + off; // C3 = 48
-            c.fill_rect(Rect::new(x, KEYS_TOP, KEY_W - 2.0, KEYS_BOTTOM - KEYS_TOP), Color::rgb(0xE8E4DD));
+            c.fill_rect(Rect::new(x, KEYS_TOP, KEY_W - 2.0, KEYS_BOTTOM - KEYS_TOP), Color::rgb(0x221E17));
             x += KEY_W;
         }
     }
@@ -347,7 +344,7 @@ fn draw_keyboard(c: &mut Canvas) {
             if off != 0 && off != 5 {
                 let bw = KEY_W * 0.6;
                 let bx = x - bw / 2.0;
-                c.fill_rect(Rect::new(bx, KEYS_TOP, bw, (KEYS_BOTTOM - KEYS_TOP) * 0.6), Color::rgb(0x1A1C20));
+                c.fill_rect(Rect::new(bx, KEYS_TOP, bw, (KEYS_BOTTOM - KEYS_TOP) * 0.6), Color::rgb(0xDFE1E5));
             }
             x += KEY_W;
         }
@@ -394,8 +391,8 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Nectar 3",
-    word: "NECTAR 3",
+    name: "DS Vocal 3",
+    word: "VOCAL 3",
     about: "DS Studio's vocal production suite",
     settings: &SETTINGS,
     version: None,

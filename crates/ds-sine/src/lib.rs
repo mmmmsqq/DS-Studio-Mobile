@@ -3,9 +3,6 @@
 //! 默认 Type = Sine（`x.sin()`），曲线在 ±π/2 之外会往回折，所以井里的传输曲线是一个接一个的
 //! 波浪。
 //!
-//! 界面照 EPSM 参考截图里同一族的失真面板（`DS FILTER/…Choongtai Warp`、`Waveshaper` 在模块列表
-//! 里出现在 FILTER 组上方，但这批截图只截到列表、没截到它们的面板；最近的面板是 `…Choongtai
-//! Rungs` 与 `…Choongtai Shaper`）：深蓝灰面板、石板灰井、冰蓝色（icy）强调色。左边正方形井里画
 //! **传输曲线**，右侧五个旋钮和一排 Type 分段按钮。
 
 use ds_kit::{Control, Kind, Levels, Mark, Setting, SmallFx, Sound, Spec};
@@ -122,7 +119,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     c.fill_rect_gradient(panel, PANEL_TOP, PANEL_BOTTOM, 0.0);
     c.fill_rect(Rect::new(0.0, 0.0, panel.w, 30.0), HEADER);
     c.fill_rect(Rect::new(0.0, 30.0, panel.w, 1.0), ACCENT.with_alpha(70));
-    // 机身：一块比外框略亮的圆角面板，井和旋钮都落在它上面（截图里的卡片就是这个层次）。
     let body = Rect::new(8.0, 31.0, panel.w - 16.0, panel.h - 43.0);
     c.fill_rrect(body, 8.0, BODY_FILL);
     c.stroke_rrect(body.inset(0.5), 8.0, 1.0, BODY_LINE);

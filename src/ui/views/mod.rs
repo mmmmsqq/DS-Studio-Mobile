@@ -52,6 +52,7 @@ pub mod fine_tune;
 // The `Sound credits` screen.
 pub mod credits;
 pub mod licence;
+pub mod update_found;
 // The What's New dialog.
 pub mod whats_new;
 // `Add MIDI CC track…`'s picker.
@@ -178,9 +179,11 @@ pub enum Overlay {
     ReplaceSamplePicker(ClipKey),
     /// The project versions window (#69): PROJECT `View project versions`, or the Save dialog's `Save project version`.
     Versions,
-    /// The About section's licence document ([`licence::Doc`]): `LICENSE`, `THIRD_PARTY_NOTICES.md` or
+    /// The About section's licence document ([`licence::Doc`]): `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` or
     /// `TRADEMARKS.md`.
     Licence(licence::Doc),
+    /// The "new version found" dialog: the update check found a newer release.
+    UpdateFound,
     /// The editor of the built-in Lemon plugin module with instance id `module` on `channel`, full screen (#68, its rack
     /// card's full screen button).
     LemonEditor { channel: usize, module: i32 },
@@ -587,6 +590,8 @@ pub struct Slots {
     pub versions: versions::State,
     /// The About section's licence document dialog.
     pub licence: licence::State,
+    /// The "new version found" dialog.
+    pub update_found: update_found::State,
     /// The full screen Lemon editor's texture and pointer.
     pub lemon_editor: lemon_editor::State,
     /// The full screen Gridline editor's texture and pointer.
@@ -853,6 +858,9 @@ impl Slots {
             Overlay::Versions => top.then(|| versions::show(&mut self.versions, ui, app))?,
             Overlay::Licence(doc) => {
                 top.then(|| licence::show(&mut self.licence, *doc, ui, app))?
+            }
+            Overlay::UpdateFound => {
+                top.then(|| update_found::show(&mut self.update_found, ui, app))?
             }
             // Hidden while what it opened (the sample picker) or a message shows over it.
             Overlay::LemonEditor { channel, module } => {

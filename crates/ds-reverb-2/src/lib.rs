@@ -7,8 +7,6 @@
 //! 各自由面板底下的 DRY / EARLY / WET 三根推子调电平，最后按 Mix 交叉、过高切、M/S 宽度与模式。
 //! Room Size 改梳状 / 全通的延迟长度，Decay 改反馈量，Damping 改回路低通的系数，三者各管一件事。
 //!
-//! 外观照 EPSM「ECHO」分类里的 *Choongtai Fruity Reverb 2* 页面（截图
-//! `Screenshot_2026-12-12-12-16-45-334_com.choongtai.EPM.jpg`）：暖炭灰面板、铜橙强调色。整块按原图
 //! 2 倍重排成 840×520 的高密度画布。卡片里会缩到约 0.47 倍，所以线宽和字号也按 2 倍图给（细线 2 px、
 //! 字号 24–32 px）：1 px 的线、12 px 的字缩下去只剩半像素，会碎成锯齿。
 //!
@@ -17,7 +15,6 @@
 //!   WIDTH / MIX），名字由 `paint` 画在 38、数值由框架画在旋钮下面；
 //! * 主井 144..364 里那块 800×220 的近黑井：左边线框「房间 / 衰减篮」，右边频谱里的频响曲线，
 //!   井底一行读数（六个旋钮加三根推子的当前值；低切 / 高切标在频响下面，不重复）；
-//! * 底部 366..518：左边 OUTPUT 卡里是原图那三根竖直推子 DRY / EARLY / WET（行程 116，约 120），右边是
 //!   PRESET 条与 STEREO / MID/SIDE / MONO 模式条。
 //!
 //! 参数 id / 顺序：room、damp、predelay、width、lowcut、mix 保持原来的前六个（保存状态按顺序读），
@@ -73,7 +70,7 @@ const TITLE_H: f32 = 34.0;
 /// 顶部 8 颗旋钮：cy = 88、r = 26，名字画在 38，数值由框架画在 120。
 const KNOB_Y: f32 = 88.0;
 const KNOB_R: f32 = 26.0;
-const KNOB_X: [f32; 8] = [56.0, 160.0, 264.0, 368.0, 472.0, 576.0, 680.0, 784.0];
+const KNOB_X: [f32; 8] = [784.0, 680.0, 576.0, 472.0, 368.0, 264.0, 160.0, 56.0];
 const KNOB_LABEL_Y: f32 = 38.0;
 /// 旋钮排的底边（再往下就是主井）。
 const KNOB_STRIP_BOT: f32 = 140.0;
@@ -92,7 +89,7 @@ const READ_Y: f32 = 340.0;
 /// 底部三根竖直推子：行程 394..510（116 px），名字画在 370，数值写在井底读数里。
 const FADER_TOP: f32 = 394.0;
 const FADER_BOT: f32 = 510.0;
-const FADER_X: [f32; 3] = [90.0, 170.0, 250.0];
+const FADER_X: [f32; 3] = [750.0, 670.0, 590.0];
 const FADER_LABEL_Y: f32 = 370.0;
 /// 推子不画刻度（名字和数值另有位置）。
 const FADER_MARKS: &[f32] = &[0.25, 0.5, 0.75];
@@ -108,10 +105,8 @@ const MODE_X0: f32 = 408.0;
 const MODE_X1: f32 = 808.0;
 const MODE_Y: f32 = 451.0;
 
-/// 底部那行小字：和原图页脚的提示一个位置（模式条压到 490，给它让出整行）。
 const FOOT_Y: f32 = 494.0;
 
-/// 十二个控件：上排八颗旋钮（按图里的名字排列）+ 底部 DRY / EARLY / WET 三根推子 + 模式分段按钮。
 const CONTROLS: [Control; 12] = [
     Control::Knob { id: "room", cx: KNOB_X[0], cy: KNOB_Y, r: KNOB_R, caption: "", bipolar: false },
     Control::Knob { id: "decay", cx: KNOB_X[1], cy: KNOB_Y, r: KNOB_R, caption: "", bipolar: false },
@@ -176,31 +171,30 @@ const MODE_NAMES: [&str; 3] = ["STEREO", "MID/SIDE", "MONO"];
 // 配色：暖炭灰面板 + 铜橙强调（照 Fruity Reverb 2 的暗色页面）
 
 /// 面板底色：暖炭灰的竖向渐变。
-const PANEL_TOP: Color = Color::rgb(0x2C2926);
-const PANEL_BOTTOM: Color = Color::rgb(0x171615);
+const PANEL_TOP: Color = Color::rgb(0xD9D6D3);
+const PANEL_BOTTOM: Color = Color::rgb(0xEAE9E8);
 /// 标题带和顶上一排旋钮的底：比面板亮 / 暗一档。
-const HEAD: Color = Color::rgb(0x35312D);
-const KNOB_STRIP: Color = Color::rgb(0x201E1C);
-const HEAD_LINE: Color = Color::rgb(0x4B4339);
+const HEAD: Color = Color::rgb(0xD2CECA);
+const KNOB_STRIP: Color = Color::rgb(0xE3E1DF);
+const HEAD_LINE: Color = Color::rgb(0xC7BEB3);
 /// 主井的底、边与网格。
-const WELL_TOP: Color = Color::rgb(0x171412);
-const WELL_BOTTOM: Color = Color::rgb(0x0D0C0B);
-const WELL_LINE: Color = Color::rgb(0x3B342D);
-const GRID: Color = Color::rgb(0x2A2520);
+const WELL_TOP: Color = Color::rgb(0xEDEAE8);
+const WELL_BOTTOM: Color = Color::rgb(0xF4F3F2);
+const WELL_LINE: Color = Color::rgb(0xD3CBC3);
+const GRID: Color = Color::rgb(0xDFDAD5);
 /// 竖分隔线。
-const STRIP_LINE: Color = Color::rgb(0x312C27);
+const STRIP_LINE: Color = Color::rgb(0xD8D3CE);
 /// 强调色：铜橙（标题、旋钮弧线、数值、衰减篮、频响曲线）。
-const ACCENT: Color = Color::rgb(0xD6A05E);
+const ACCENT: Color = Color::rgb(0xA66B24);
 /// 三根推子的颜色：干声压暗一点，早期反射中间调，尾巴最亮（强调色）。
-const FADER_DRY: Color = Color::rgb(0x9C8B74);
-const FADER_ER: Color = Color::rgb(0xC08F55);
-const FADER_WET: Color = Color::rgb(0xE8B877);
+const FADER_DRY: Color = Color::rgb(0x8D7A61);
+const FADER_ER: Color = Color::rgb(0xAE793B);
+const FADER_WET: Color = Color::rgb(0x8D5912);
 /// 面板上的亮字 / 淡字 / 更淡的小字。
-const INK: Color = Color::rgb(0xE7DFD3);
-const DIM: Color = Color::rgb(0x998D7E);
-const FAINT: Color = Color::rgb(0x665D53);
-/// 左上角的小指示灯：截图里那颗暗红点。
-const LED: Color = Color::rgb(0xC05A54);
+const INK: Color = Color::rgb(0x2D2417);
+const DIM: Color = Color::rgb(0x827565);
+const FAINT: Color = Color::rgb(0xADA398);
+const LED: Color = Color::rgb(0xAF413B);
 
 /// 标题、副标题、控件名字、井里的读数：这块画布是 2 倍大，字也按 2 倍图给（24–32 px）。
 const TITLE: Font = Font::new(32).bold();
@@ -218,7 +212,7 @@ const PRESETS: &[(&str, &[i32])] = &[
 ];
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Fruity Reverb 2",
+    name: "DS Reverb 2",
     word: "REVERB",
     about: "DS Studio's reverb",
     settings: &SETTINGS,
@@ -375,7 +369,6 @@ fn backdrop(c: &mut Canvas, panel: Rect) {
     // 标题带：亮一档，下缘一条暖色细线（2 px）。
     c.fill_rect(Rect::new(0.0, 0.0, panel.w, TITLE_H), HEAD);
     c.fill_rect(Rect::new(0.0, TITLE_H - 2.0, panel.w, 2.0), HEAD_LINE);
-    // 旋钮排的底：比面板暗一点，按两颗旋钮的中线画竖分隔线，照图里的格子感。
     c.fill_rect(Rect::new(0.0, TITLE_H, panel.w, KNOB_STRIP_BOT - TITLE_H), KNOB_STRIP);
     for i in 0..(KNOB_X.len() - 1) {
         let x = even((KNOB_X[i] + KNOB_X[i + 1]) / 2.0);
@@ -411,7 +404,6 @@ fn ellipse(c: &mut Canvas, cx: f32, cy: f32, rx: f32, ry: f32, color: Color) {
     c.polyline(&pts, 2.0, color);
 }
 
-/// 线框「衰减篮」：三层椭圆环 + 一圈竖向筋，照截图里那只近景线框桶。顶环最宽，往下收窄；
 /// 前面的环和筋亮一点，后面的压暗，看起来有纵深。Room Size 把桶口撑大，Decay 把桶底压低，
 /// 所以旋钮动的时候井里也跟着变。
 fn basket(c: &mut Canvas, r: Rect, room: i32, decay: i32) {
@@ -456,7 +448,6 @@ fn basket(c: &mut Canvas, r: Rect, room: i32, decay: i32) {
         c.line(p1.0, p1.1, p2.0, p2.1, 2.0, col);
     }
 
-    // 顶环前方一小段高光，像截图里线框最上沿的反光。这里沿椭圆取点，不能用圆形 arc，
     // 否则半径按宽半轴算，弧会冲出线框篮。
     let mut rim = [(0.0f32, 0.0f32); 17];
     for (i, p) in rim.iter_mut().enumerate() {
@@ -525,8 +516,7 @@ fn paint(c: &mut Canvas, _area: Rect, v: &[i32], _levels: Levels) {
     // 标题带：红色小灯 + 名字，右边一行小字说明这是 Fruity Reverb 2 式页面（字号 2 倍，灯也按 2 倍给）。
     c.fill_circle(24.0, 17.0, 8.0, LED);
     c.fill_circle(24.0, 17.0, 3.6, LED.shade(0.35));
-    c.text(TITLE, 38.0, 5.0, INK, "DS REVERB 2");
-    c.text_right(SUB, 812.0, 9.0, DIM, "FRUITY REVERB 2 · ECHO");
+    c.text_right(SUB, 812.0, 9.0, DIM, "REVERB 2 · ECHO");
     // 标题下的一小段铜色引线，和左上角竖条一个意思。
     c.fill_rect(Rect::new(38.0, 28.0, 52.0, 2.0), ACCENT.with_alpha(150));
 

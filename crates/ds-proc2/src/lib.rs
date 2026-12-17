@@ -1,9 +1,8 @@
-//! DS Pro-C 2：DS Studio 的 压缩器（照 EPSM「Choongtai Pro-C 2」截图排的页面）。
 //!
 //! 18 个参数，DSP 在本 crate 内：峰值检测软拐点压缩 + 8 种风格、前视延迟线、hold 保持、自动增益、
 //! 最大衰减限制（range）、输入/输出增益、mid/side 声像、干湿比、2x 过采样。
 //!
-//! 页面 840×560：顶部 "DS PRO-C 2" 字标 + 预设框；第二行 STYLE 8 档分段条；中间左边是输入→输出
+//! 页面 840×560：顶部 "DS BUS COMP 2" 字标 + 预设框；第二行 STYLE 8 档分段条；中间左边是输入→输出
 //! 传递曲线（网格 + 曲线 + 软拐点），右边是 INPUT / GR / OUTPUT 三根电平表；下面四行旋钮：
 //! THRESHOLD / RATIO / ATTACK / RELEASE 四个大旋钮，再是 KNEE / MIX / OUT / DRY / INPUT、
 //! LOOKAHEAD / HOLD / RANGE / IN PAN / OUT PAN，最后 AUTO GAIN / OVER / SIDE CHAIN 三个小旋钮。
@@ -71,9 +70,9 @@ const CARDS: [Card; 1] = [Card { x0: 600.0, x1: 820.0, y0: 6.0, y1: 42.0, headin
 const STYLE_SEG: (f32, f32, f32) = (20.0, 560.0, 50.0);
 
 /// 传递曲线井。
-const CURVE_WELL: Rect = Rect::new(20.0, 74.0, 540.0, 226.0);
+const CURVE_WELL: Rect = Rect::new(280.0, 74.0, 540.0, 226.0);
 /// 电平表井。
-const METER_WELL: Rect = Rect::new(580.0, 74.0, 240.0, 226.0);
+const METER_WELL: Rect = Rect::new(20.0, 74.0, 240.0, 226.0);
 
 const CONTROLS: [Control; 18] = [
     Control::Knob { id: "thresh", cx: 100.0, cy: 350.0, r: 30.0, caption: "THRESHOLD", bipolar: false },
@@ -97,20 +96,19 @@ const CONTROLS: [Control; 18] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// 配色：照截图——FabFilter 式的深灰面板 + 橙黄强调。
 
-const PANEL_TOP: Color = Color::rgb(0x1E2126);
-const PANEL_BOTTOM: Color = Color::rgb(0x131518);
-const HEAD: Color = Color::rgb(0x26292F);
-const HEAD_LINE: Color = Color::rgb(0x373B42);
-const ACCENT: Color = Color::rgb(0xF0B33C);
-const ACCENT_DIM: Color = Color::rgb(0x7E5F22);
-const INK: Color = Color::rgb(0xE4E1DA);
-const DIM: Color = Color::rgb(0x858B92);
-const WELL_BG: Color = Color::rgb(0x0C0D10);
-const WELL_LINE: Color = Color::rgb(0x33363D);
-const GRID: Color = Color::rgb(0x22252B);
-const GOLD: Color = Color::rgb(0xF0B33C);
+const PANEL_TOP: Color = Color::rgb(0xD9DCE1);
+const PANEL_BOTTOM: Color = Color::rgb(0xE7E9EC);
+const HEAD: Color = Color::rgb(0xD0D3D9);
+const HEAD_LINE: Color = Color::rgb(0xBDC1C8);
+const ACCENT: Color = Color::rgb(0xCA8808);
+const ACCENT_DIM: Color = Color::rgb(0xE1BF7D);
+const INK: Color = Color::rgb(0x25221B);
+const DIM: Color = Color::rgb(0x6C737B);
+const WELL_BG: Color = Color::rgb(0xEFF0F3);
+const WELL_LINE: Color = Color::rgb(0xC2C5CC);
+const GRID: Color = Color::rgb(0xD4D7DD);
+const GOLD: Color = Color::rgb(0xCA8808);
 
 const TITLE: Font = Font::new(24).bold();
 const GROUP: Font = Font::new(13).bold();
@@ -486,7 +484,6 @@ fn meter(c: &mut Canvas, y: f32, label: &str, db: f32, color: Color) {
 }
 
 fn paint(c: &mut Canvas, _area: Rect, v: &[i32], levels: Levels) {
-    c.text(TITLE, 20.0, 8.0, INK, "DS PRO-C 2");
     c.text(TINY, 20.0, 30.0, DIM, "DYNAMICS · COMPRESSOR");
 
     // 传递曲线
@@ -543,9 +540,9 @@ fn sound(rate: u32, v: &[i32]) -> Box<dyn Sound> {
 }
 
 pub const SPEC: &Spec = &Spec {
-    name: "DS Pro-C 2",
-    word: "PRO-C 2",
-    about: "DS Studio's Pro-C 2 compressor",
+    name: "DS Bus Comp 2",
+    word: "BUS COMP 2",
+    about: "DS Studio's bus compressor",
     settings: &SETTINGS,
     version: None,
     any_version: false,
@@ -576,7 +573,7 @@ pub struct DsProC2Kind;
 impl Kind for DsProC2Kind {
     const SPEC: &'static Spec = SPEC;
     const CLAP_ID: &'static str = "org.openstudio.ds-proc2";
-    const CLAP_DESCRIPTION: &'static str = "DS Studio's Pro-C 2 compressor";
+    const CLAP_DESCRIPTION: &'static str = "DS Studio's bus compressor";
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::AudioEffect,
         ClapFeature::Compressor,

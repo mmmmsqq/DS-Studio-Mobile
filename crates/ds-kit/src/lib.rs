@@ -47,7 +47,7 @@ use os_ui::{Canvas, Color, Rect};
 
 use params::FxParams;
 
-/// The most settings an effect here has (DS KSHMR Reverb needs 21; the array is fixed-size and tiny).
+/// The most settings an effect here has (DS Gate Reverb needs 21; the array is fixed-size and tiny).
 pub const MAX: usize = 32;
 
 /// One setting: the original's saved state holds it as int `k` (its place in [`Spec::settings`], unless
