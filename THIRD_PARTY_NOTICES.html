@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第三方声明 — DS Studio Mobile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="DS Studio Mobile 首页">
+        <span class="brand-mark">DS</span>
+        <span>DS Studio Mobile</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html#features">功能</a>
+        <a href="index.html#download">下载</a>
+        <a href="index.html#opensource">开源</a>
+        <a href="licenses.html">许可</a>
+      </nav>
+      <a class="btn small primary" href="https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk">下载 APK</a>
+    </div>
+  </header>
+  <main class="wrap legal-page">
+    <a class="backlink" href="licenses.html">← 返回许可证页面</a>
+<h1>DS Studio Mobile 第三方声明 / Third-Party Notices</h1>
+<p>DS Studio Mobile 是一个 Android 音乐工作站，基于 Honeydew 0.5.6 修改而来，并包含 Lemon Studio 和 Gridline 的代码，以及 DS Studio 新增的插件。</p>
+<ul>
+<li><strong>整体许可</strong>：本发行版作为整体按 <strong>GNU GPL v3.0</strong> 分发，见仓库根目录的 <a href="LICENSE.txt"><code>LICENSE.txt</code></a>。上游 Honeydew 和 Lemon Studio 的许多文件仍然各自标注 <strong>GPL-3.0-or-later</strong>；因为发行版包含只按 GPL-3.0 提供的 Gridline 代码，整个组合作品不应声称可按 GPL 的后续版本分发。</li>
+<li><strong>源代码</strong>：<code>https://github.com/mmmmsqq/DS-Studio-Mobile</code></li>
+<li><strong>本文件</strong>：随源代码、APK 和官网一同提供；无法完整列在下面的许可证原文放在 <a href="licenses/"><code>licenses/</code></a> 目录。</li>
+<li><strong>商标</strong>：见 <a href="TRADEMARKS.html"><code>TRADEMARKS.md</code></a>。GPL 许可不包含任何商标、图标或品牌使用权。</li>
+</ul>
+<p>本文件下面保留上游 Honeydew 原有的全部第三方声明，并补充 DS Studio 新增的 Gridline、AAP、Kotlin 等组件以及音色库来源。</p>
+<p>This app includes the third-party software below, each under its own license.</p>
+<p>The Honeydew logo (<code>assets/branding/</code>) is a derivative of "Melon" by afitrose, licensed as Free for commercial use WITH
+ATTRIBUTION; see <a href="https://github.com/mmmmsqq/DS-Studio-Mobile/blob/main/assets/branding/README.md"><code>assets/branding/README.md</code></a>.</p>
+<h2>Lemon Studio <code>os-flp</code> (FL Studio project files)</h2>
+<ul>
+<li>Source: Lemon Studio by ItsAlphaNeon (<a href="https://github.com/ItsAlphaNeon/Lemon-Studio">https://github.com/ItsAlphaNeon/Lemon-Studio</a>), <code>crates/os-flp</code>.</li>
+<li>Copyright (C) 2026 ItsAlphaNeon.</li>
+<li>License: GPL-3.0-or-later, the same license as Honeydew (<a href="LICENSE.txt"><code>LICENSE.txt</code></a>).</li>
+<li>Modified: the FLP container and event layer (<code>container.rs</code>, <code>event.rs</code>, <code>check.rs</code>, <code>error.rs</code>) lives in <code>src/flp/</code>,
+  each file keeping its copyright and SPDX header and noting the change: <code>thiserror</code> derives replaced by plain
+  <code>Display</code> impls, module paths moved. Honeydew's own mapping (<code>src/flp/import.rs</code>, <code>src/flp/export.rs</code>) follows the
+  layout of Lemon Studio's project writer (event order, playlist and track record templates, the audio clip
+  channel's sample settings, a new channel's key zone). <code>src/flp/mixer.rs</code> ports its new-mixer writer and Fruity
+  Parametric EQ 2's saved state image (from <code>plugins/lemon-parametric-eq-2</code>), keeping the copyright and SPDX header.</li>
+</ul>
+<h2>rusty_mp3 1.0.0 (MP3 export)</h2>
+<ul>
+<li>Source: the <code>rusty_mp3</code> 1.0.0 crate from crates.io (<a href="https://github.com/Remade-With-Rust/remade_ffmpeg_rs">https://github.com/Remade-With-Rust/remade_ffmpeg_rs</a>,
+  <code>crates/rusty_mp3</code>).</li>
+<li>Copyright 2026 Mata Network.</li>
+<li>License: Apache License 2.0, reproduced below. The crate ships no NOTICE file.</li>
+<li>Modified: a copy lives in <code>vendor/rusty_mp3</code>. Its debug environment variables (<code>MP3_*</code>, <code>RFF_MP3_XRPOW</code>) are no
+  longer read, its <code>lab</code> module, examples and tests are left out, and one unused-variable warning is silenced. Each
+  modified file starts with <code>Modified from rusty_mp3 1.0.0</code>, and each changed place is marked <code>Vendored (studio)</code>.</li>
+</ul>
+<pre><code class="language-text">                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or Derivative
+          Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and do
+          not modify the License. You may add Your own attribution notices
+          within Derivative Works that You distribute, alongside or as an
+          addendum to the NOTICE text from the Work, provided that such
+          additional attribution notices cannot be construed as modifying
+          the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Mata Network
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+</code></pre>
+<h2>zvidlib-vorbis-encoder 0.5.0, zvidlib-core 0.5.0, zvidlib-vorbis-syntax 0.5.0 (OGG export)</h2>
+<ul>
+<li>Source: the three crates from crates.io (<a href="https://github.com/lsegal/zvidlib">https://github.com/lsegal/zvidlib</a>), unmodified.</li>
+<li>Copyright (c) 2026 Loren Segal.</li>
+<li>License: MIT, reproduced below (the <code>LICENSE</code> file that <code>zvidlib-vorbis-encoder</code> and <code>zvidlib-core</code> each ship;
+  <code>zvidlib-vorbis-syntax</code> names the same license).</li>
+</ul>
+<pre><code class="language-text">MIT License
+
+Copyright (c) 2026 Loren Segal
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</code></pre>
+<h2>libvorbis 1.3.7 (OGG export, through zvidlib-vorbis-encoder)</h2>
+<ul>
+<li>zvidlib-vorbis-encoder's Vorbis encoder is a port of the encoder in Xiph.Org libvorbis 1.3.7
+  (<a href="https://xiph.org/vorbis/">https://xiph.org/vorbis/</a>), and its tables are generated from libvorbis's own. The crate's
+  <code>THIRD_PARTY_NOTICES.md</code> carries this notice:</li>
+</ul>
+<pre><code class="language-text">Copyright (c) 2002-2020 Xiph.org Foundation
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of the Xiph.org Foundation nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<h2>ogg 0.8.0 (OGG export)</h2>
+<ul>
+<li>Source: the <code>ogg</code> 0.8.0 crate from crates.io (<a href="https://github.com/RustAudio/ogg">https://github.com/RustAudio/ogg</a>), unmodified.</li>
+<li>License: BSD 3-Clause, reproduced below. Its dependency <code>byteorder</code> 1.5.0 is used under the Unlicense, which asks
+  for no notice.</li>
+</ul>
+<pre><code class="language-text">NOTE:
+The full list of contributors can be obtained by looking
+at the VCS log (originally, this crate was git versioned,
+there you can do &quot;git shortlog -sn&quot; for this task).
+
+License text
+------------
+Copyright (c) 2016-2017 est31 &lt;MTest31@outlook.com&gt; and contributors
+Copyright (c) 2002-2015 Xiph.org Foundation
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of the Xiph.org Foundation nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<h2>Lemon Studio's plugin hosts (VST3, VST2 and CLAP plugins, desktop)</h2>
+<ul>
+<li>Source: Lemon Studio (<a href="https://github.com/ItsAlphaNeon/Lemon-Studio">https://github.com/ItsAlphaNeon/Lemon-Studio</a>) at commit
+  <code>219ed4ee8bfb534b91282e3ef45ded438292eee8</code>: the crates <code>os-host</code>, <code>os-clap</code>, <code>os-vst3</code> and <code>os-vst2</code>, and parts of
+  <code>os-engine</code>, <code>os-app</code> and <code>os-flp</code> (the plugin search and scanner, <code>src/plugins/scan.rs</code>; the X11 editor window,
+  <code>src/plugins/window.rs</code>; FL Studio's plugin wrapper state, <code>src/flp/wrapper.rs</code>).</li>
+<li>Copyright (C) 2026 ItsAlphaNeon.</li>
+<li>License: GPL-3.0-or-later, the license of Honeydew itself (<a href="LICENSE.txt"><code>LICENSE.txt</code></a>); every file keeps its copyright and
+  SPDX header.</li>
+<li>Modified: a copy lives in <code>vendor/lemon-studio</code>, whose <code>README.md</code> lists each change from upstream (the engine types
+  reduced to what the hosts use; a MIDI hook for pitch bend, channel pressure and CCs, marked
+  <code>Honeydew (vendored addition)</code>). The ported app files start with a <code>Modified for Honeydew</code> line.</li>
+</ul>
+<h2>Lemon Studio's reverb and limiter (Lemon Reverb and Lemon Limiter)</h2>
+<ul>
+<li>Source: Lemon Studio (<a href="https://github.com/ItsAlphaNeon/Lemon-Studio">https://github.com/ItsAlphaNeon/Lemon-Studio</a>), at the commit <code>vendor/lemon-studio/README.md</code>
+  pins (<code>eb1c13ee6108e30bedfdb21679c60bc30535da2b</code> at first): <code>crates/os-engine/src/effects/</code> (the reverb, the limiter's
+  dynamics and their siblings), and the knob names and value texts of <code>plugins/lemon-reverb</code> and <code>plugins/lemon-limiter</code>
+  (<code>src/params/lemon.rs</code>).</li>
+<li>Copyright (C) 2026 ItsAlphaNeon.</li>
+<li>License: GPL-3.0-or-later, the license of Honeydew itself (<a href="LICENSE.txt"><code>LICENSE.txt</code></a>); every file keeps its copyright and
+  SPDX header.</li>
+<li>Modified: none in <code>vendor/lemon-studio/os-engine/src/effects/</code>, a copy of upstream's files
+  (<code>tools/sync-lemon-effects.sh</code> updates them). <code>src/params/lemon.rs</code> starts with a <code>Modified for Honeydew</code> line.</li>
+</ul>
+<h2>Lemon Studio's plugins (Lemon Trio, Lemon Sampler and Lemon Parametric EQ)</h2>
+<ul>
+<li>Source: Lemon Studio (<a href="https://github.com/ItsAlphaNeon/Lemon-Studio">https://github.com/ItsAlphaNeon/Lemon-Studio</a>), at the commit <code>vendor/lemon-studio/README.md</code>
+  pins (<code>6e9c3b9d7c7cfa5a31dc2dc087358ba04eebc96e</code> at first): <code>plugins/lemon-3x-osc</code>, <code>plugins/lemon-sampler</code>,
+  <code>plugins/lemon-parametric-eq-2</code>, the crates they use (<code>os-plugkit</code>, <code>os-ui</code>, <code>os-theme</code>, <code>os-hostlink</code>, <code>os-model</code>,
+  <code>os-dsp</code>, <code>os-paths</code>) and four files of <code>os-engine</code>. Since 0.4.9 also <code>plugins/lemon-small-fx</code> and its ten plugins
+  (<code>plugins/lemon-soft-clipper</code> … <code>plugins/lemon-phaser</code>), <code>plugins/lemon-delay</code>, <code>plugins/lemon-vocoder</code>,
+  <code>plugins/press</code>, <code>plugins/pulp-filter</code>, <code>plugins/lemon-peak-controller</code> and <code>plugins/lemon-formula-controller</code>.</li>
+<li>Also <code>plugins/tesla</code> (Tesla), from the same repository at the same commit, under the same terms.</li>
+<li>Also (0.4.9): <code>plugins/citrus</code> (Citrus), <code>plugins/lemon-drum-sampler</code> (Lemon Drum Sampler) and <code>plugins/lemon-slicer</code>
+  (Lemon Slicer).</li>
+<li>Copyright (C) 2026 ItsAlphaNeon, and thacer13 for parts of <code>os-engine</code>.</li>
+<li>License: GPL-3.0-or-later, the license of Honeydew itself (<a href="LICENSE.txt"><code>LICENSE.txt</code></a>); every file keeps its copyright and
+  SPDX header.</li>
+<li>Modified: a copy lives in <code>vendor/lemon-studio</code>; Honeydew's changes are <code>vendor/lemon-studio/honeydew.patch</code>, marked
+  <code>Honeydew (vendored change)</code> or <code>(vendored addition)</code>, and one uniform change to each plugin's editor made by
+  <code>tools/sync-lemon-plugins.sh</code> (<code>feature = "embed"</code>, <code>os_plugkit::park!</code>), all listed in that folder's <code>README.md</code> (the
+  editors drawn into Honeydew's window on every platform, the browser build without threads or C++).</li>
+</ul>
+<h2>nih-plug (the built-in plugins' framework)</h2>
+<ul>
+<li>Source: <a href="https://github.com/robbert-vdh/nih-plug">https://github.com/robbert-vdh/nih-plug</a>, commit <code>de421011f41a6d10fc8c7a6084e4f4dee0143683</code>, the core crate
+  and its derive macros.</li>
+<li>License: ISC, reproduced below.</li>
+<li>Modified: a copy lives in <code>vendor/nih-plug</code> without its VST3 and standalone wrappers; in the browser build its
+  background tasks run without a thread and it takes Lemon Studio's <code>lemon-web</code> editor window, and on Windows it gives
+  an editor its window as an X11 window id (<code>vendor/nih-plug/README.md</code>).</li>
+</ul>
+<pre><code class="language-text">ISC License
+
+Copyright (c) 2022-2024 Robbert van der Helm
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+</code></pre>
+<h2>The built-in plugins' fonts and icons</h2>
+<p>Lemon Studio's plugin editors draw with these (<code>vendor/lemon-studio/os-ui</code>):</p>
+<ul>
+<li><strong>Barlow</strong> (Semi Condensed Regular and SemiBold, Condensed Medium): Copyright 2017 The Barlow Project Authors
+  (<a href="https://github.com/jpt/barlow">https://github.com/jpt/barlow</a>), SIL Open Font License 1.1 (<code>vendor/lemon-studio/os-ui/fonts/Barlow/OFL.txt</code>).</li>
+<li><strong>Cuprum</strong>: Copyright (c) 2008-2010 by Jovanny Lemonad (<a href="http://www.jovanny.ru">http://www.jovanny.ru</a>), SIL Open Font License 1.1
+  (<code>vendor/lemon-studio/os-ui/fonts/Cuprum/OFL.txt</code>).</li>
+<li><strong>Tabler Icons</strong>' shapes (<code>os-ui/src/tabler.rs</code>), under this license:</li>
+</ul>
+<pre><code class="language-text">MIT License
+
+Copyright (c) 2020-2024 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</code></pre>
+<h2>Signalsmith Stretch (time stretching and pitch shifting: synced audio clips, drum pads and Lemon Sampler; desktop and phones)</h2>
+<ul>
+<li>Source: the <code>signalsmith-stretch</code> 0.1.3 crate from crates.io (<a href="https://github.com/colinmarc/signalsmith-stretch-rs">https://github.com/colinmarc/signalsmith-stretch-rs</a>,
+  Copyright 2024 Colin Marc) and the Signalsmith Stretch library it compiles (Copyright (c) 2022 Geraint Luff /
+  Signalsmith Audio Ltd.), unmodified.</li>
+<li>License: MIT, both; the text is the clap-sys section's below, with these copyright lines.</li>
+</ul>
+<h2>vst3-sys (VST3 interfaces, through Lemon Studio's VST3 host)</h2>
+<ul>
+<li>Source: <a href="https://github.com/robbert-vdh/vst3-sys">https://github.com/robbert-vdh/vst3-sys</a>, commit <code>b3ff4d775940f5b476b9d1cca02a90e07e1922a2</code>, unmodified.</li>
+<li>License: GPL-3.0 (<a href="LICENSE.txt"><code>LICENSE.txt</code></a>).</li>
+</ul>
+<h2>clap-sys 0.5.0 (CLAP interfaces, through Lemon Studio's CLAP host)</h2>
+<ul>
+<li>Source: the <code>clap-sys</code> 0.5.0 crate from crates.io (<a href="https://github.com/micahrj/clap-sys">https://github.com/micahrj/clap-sys</a>), unmodified.</li>
+<li>License: MIT or Apache-2.0, at the user's choice; the MIT text is reproduced below.</li>
+</ul>
+<pre><code class="language-text">Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the &quot;Software&quot;), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+</code></pre>
+<h2>Lemon Studio's VST 2 interface notice</h2>
+<p>Lemon Studio's VST 2 host is a clean-room interface with no Steinberg SDK; it ships this notice
+(<code>vendor/lemon-studio/os-vst2/LICENSE-vst2sdk.txt</code>):</p>
+<pre><code class="language-text">Copyright 2020 Michael Fabian 'Xaymar' Dirks &lt;info@xaymar.com&gt;
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<hr />
+<h1>DS Studio Mobile 新增的组件</h1>
+<h2>上游项目</h2>
+<h3>Honeydew</h3>
+<ul>
+<li>项目：Honeydew 0.5.6，<a href="https://github.com/daijro/honeydew">https://github.com/daijro/honeydew</a></li>
+<li>版权：Copyright (c) 2026 The Honeydew contributors</li>
+<li>许可：GPL-3.0-or-later（本发行版按 GPL-3.0 分发，完整文本见 <a href="LICENSE.txt"><code>LICENSE.txt</code></a>）</li>
+<li>修改：DS Studio Mobile 对 Honeydew 0.5.6 做了大量修改，包括新增 DS 系列插件、中文界面与翻译、Android 打包和资源调整；具体差异以源代码仓库为准。原始文件保留原有版权和许可证头。</li>
+</ul>
+<h3>Lemon Studio</h3>
+<ul>
+<li>项目：Lemon Studio，<a href="https://github.com/ItsAlphaNeon/Lemon-Studio">https://github.com/ItsAlphaNeon/Lemon-Studio</a></li>
+<li>版权：Copyright (C) 2026 ItsAlphaNeon 和 Lemon Studio 贡献者</li>
+<li>许可：GPL-3.0-or-later（本发行版按 GPL-3.0 分发，完整文本见 <a href="LICENSE.txt"><code>LICENSE.txt</code></a>）</li>
+<li>包含方式：Honeydew 的插件宿主、FLP 读写、Lemon Reverb、Lemon Limiter、Lemon Trio、Lemon Sampler、Lemon Parametric EQ、Citrus、Lemon Drum Sampler、Lemon Slicer、若干效果插件、控制器和 Tesla 等代码（<code>vendor/lemon-studio/</code>），以及 DS Studio 新增插件所基于的 <code>ds-kit</code> 代码。每个文件保留原版权和许可证头；修改说明见 Honeydew 的原声明和源文件头。</li>
+</ul>
+<h3>Gridline</h3>
+<ul>
+<li>项目：Gridline 0.7.9，<a href="https://github.com/lolitemaultes/Gridline">https://github.com/lolitemaultes/Gridline</a></li>
+<li>版权：Gridline 贡献者（见上游仓库及各文件头）</li>
+<li>许可：GPL-3.0（完整文本见 <a href="LICENSE.txt"><code>LICENSE.txt</code></a>）</li>
+<li>包含方式：</li>
+<li><code>crates/ds-*</code> 中若干 DSP/界面从 Gridline 0.7.9 的 mini 包、DSP 和编辑器移植为 Rust；</li>
+<li>发行包包含 <code>assets/clap/ds_gridline.clap</code>，由 Gridline 源代码构建的 CLAP 插件套件；</li>
+<li>具体使用和修改情况以源代码仓库及文件头注释为准。</li>
+<li>Gridline 的第三方组件许可证见 <a href="licenses/gridline/"><code>licenses/gridline/</code></a> 和下面的原NOTICE。</li>
+</ul>
+<h4>Gridline 0.7.9 的第三方声明（原文）</h4>
+<p>以下为 Gridline 0.7.9 <code>third_party/NOTICE.md</code> 的内容。DS Studio Mobile 不一定启用了 Gridline 的全部功能或打包了全部列出的库，但完整保留该声明以避免遗漏。</p>
+<pre><code class="language-markdown"># Third-party code in Gridline
+
+Gridline is GPL-3.0. The code below is vendored in this folder under its own licence, all
+GPL-3.0-compatible; each folder holds the licence text and a VERSION.txt with the exact version,
+where it comes from and whether it was changed.
+
+| Folder | Version | Licence | Used for |
+|---|---|---|---|
+| `imgui/` | Dear ImGui 1.92.9 (docking) | MIT | the interface |
+| `lua/` | Lua 5.4 | MIT | scripting (one patch, see README.gridline.md) |
+| `rtmidi/` | RtMidi | MIT-style | MIDI devices |
+| `signalsmith-stretch/`, `signalsmith-linear/` | Signalsmith Stretch / Linear | MIT | time stretching, pitch shifting |
+| `rubberband/` | Rubber Band Library 4.0.0 | GPL-2.0-or-later | the Rubber Band time mode (three patches, see README.gridline.md) |
+| `clap/` | CLAP headers | MIT | hosting CLAP plugins, the CLAP build |
+| `vst3/` | VST 3 plug-in interfaces | MIT | hosting VST3 plugins, the VST3 build |
+| `lv2/` | LV2 headers | ISC | hosting LV2 plugins |
+| `dr_libs/`, `stb/stb_vorbis.c` | dr_wav / dr_flac / dr_mp3, stb_vorbis | public domain or MIT-0 / MIT | audio decoding |
+| `nanosvg/` | nanosvg | zlib | interface icons |
+| `stb/stb_image.h`, `stb/stb_image_write.h` | 2.30 / 1.16 | public domain or MIT | profile pictures (J-111) |
+| `libjuice/` | libjuice 1.7.4 | MPL-2.0 | collaboration: ICE, STUN, TURN (J-111) |
+| `libplum/` | libplum 0.6.0 | MPL-2.0 | collaboration: router port mapping (J-111) |
+| `monocypher/` | Monocypher 4.0.2 | BSD-2-Clause or CC0-1.0 | collaboration: encryption, signatures (J-111) |
+| `ara/` | Celemony ARA SDK 2.3.0 (ARA_API, ARA_Library, ARA_Examples' test plug-in) | Apache-2.0 | ARA 2 hosting of audio clips (K-91); the test plug-in is built for the tests only |
+
+Apache-2.0 (the ARA SDK) is compatible with the GPL-3.0 (one-way, into GPL-3.0 works). The SDK's files are
+unmodified and keep their licence headers; `ara/` holds the SDK's LICENSE.txt files and the examples'
+NOTICE.txt, as the Apache License asks.
+
+MPL-2.0 (libjuice, libplum) is compatible with the GPL-3.0 through MPL-2.0 section 3.3; neither
+library carries an &quot;Incompatible With Secondary Licenses&quot; notice. Their source files are unmodified
+(libplum's internal helper names are renamed at compile time so both link into one program, see
+CMakeLists.txt); the MPL requires that the source of these files stays available, which this
+repository does.
+
+Not vendored, but credited: the layout of Serum 1 `.fxp` / VST2 chunks that Plasma reads
+(`src/packs/plasma/plasma_serum_dsp.cpp`: parameter order, modulation source ids, menu orders)
+follows the format notes of serum2vital (https://github.com/btesser/serum2vital, GPL-3.0).
+
+## Mixxx (Platter's controller jog wheel)
+
+| | |
+|---|---|
+| Project | Mixxx, Digital DJ'ing software: https://mixxx.org, https://github.com/mixxxdj/mixxx |
+| Version | 2.4.2 (tag `2.4.2`) |
+| Licence | GPL-2.0-or-later, used under the GPL-3.0 (the full text is in `LICENSE`) |
+| Copyright | Copyright (C) 2001-2024 Mixxx Development Team |
+| Gridline files | `src/packs/platter/platter_mixxx_scratch.h`, `src/packs/platter/platter_mixxx_scratch_dsp.cpp` |
+
+Platter's controller jog wheel (a DDJ-200 or any MIDI wheel bound to the jog and touch controls)
+scratches with code ported from Mixxx 2.4.2, modified for Gridline (one deck per object, no Qt
+timers or allocation on the audio thread, state hooks for performance capture). It is derived from:
+
+- `src/util/alphabetafilter.h` (AlphaBetaFilter, itself a C++ version of xwax's `pitch.h`,
+  Copyright (C) 2010 Mark Hills)
+- `src/util/rotary.h`, `src/util/rotary.cpp` (the jog control's moving average)
+- `src/controllers/scripting/legacy/controllerscriptinterfacelegacy.cpp` (scratchEnable,
+  scratchTick, scratchProcess, scratchDisable and the 1 ms scratch timer)
+- `src/engine/controls/ratecontrol.cpp` (getJogFactor, the scratch and jog part of calculateSpeed)
+- `src/engine/bufferscalers/enginebufferscalelinear.cpp` (the rate ramp across an audio buffer)
+- `res/controllers/Pioneer-DDJ-200-scripts.js` (the DDJ-200 mapping's touch, scratch and jog
+  handlers and their filter values)
+
+Both files carry Mixxx's copyright and licence notice. The rest of Platter's scratching (the
+mouse's scratch loop, the throw, the motor, the level curve) follows Mixxx's approach but is
+Gridline's own code.
+
+Not vendored, but included as data: the period table that tracker modules use for pitch
+(`src/core/TrackerTables.cpp`, 96 values) is taken from ft2-clone
+(https://github.com/8bitbubsy/ft2-clone, BSD-3-Clause, Copyright (c) 2016-2026, Olav Sørensen),
+because those values cannot be rebuilt from a formula and modules only play in tune with them.
+The full licence text is in that file. ft2-clone and libxmp were also used, outside Gridline, as
+reference players to check that imported modules sound the same; none of their code is included.
+
+## Programs shipped beside Gridline (Import from URL, J-192)
+
+The release packages carry two separate programs that Gridline runs for File &gt; Import &gt; Import
+from URL. They are not linked into Gridline and not kept in this repository: the release workflow
+fetches them (`tools/release/fetch-media-tools.py`, versions and SHA-256 in
+`tools/release/media-tools.json`), and Gridline installs the same files on first use where a
+package has none (`docs/import-url.md`). Each package's `tools` folder holds their licence texts
+(`LICENSES/`) and `SOURCES.txt` with the exact source and build settings.
+
+| Program | Version | Licence | Source |
+|---|---|---|---|
+| yt-dlp | 2026.10.26 (official release binary) | Unlicense (public domain) | https://github.com/yt-dlp/yt-dlp |
+| FFmpeg (`ffmpeg`, `ffprobe`) | 9.0.2, built from the unmodified source, audio only, without GPL or nonfree parts | LGPL-2.1-or-later | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
+
+On Linux and the BSDs Gridline also runs this `ffmpeg` (or the system's) to decode M4A and AAC
+samples, as a separate program; on macOS and Windows the system's own decoders (AudioToolbox,
+Media Foundation) read them. No decoder library is linked or vendored for these formats.
+
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project. Gridline is not
+affiliated with the FFmpeg or yt-dlp projects.
+
+Not vendored, but credited: Split stems (`src/engine/stems/`) runs the Hybrid Transformer Demucs
+models (https://github.com/facebookresearch/demucs, code MIT, Copyright (c) Meta Platforms, Inc.
+and affiliates). Gridline's implementation is its own C++ written from the published architecture
+and checked against the reference output; no Demucs source is included. The trained model weights
+are not part of Gridline and are never shipped with it: they are downloaded on request from their
+official address (dl.fbaipublicfiles.com), and the Demucs authors provide them for research use, a
+note Gridline shows before every download (docs/stems.md).
+</code></pre>
+<h2>Audio Plugins For Android (AAP / aap-core)</h2>
+<ul>
+<li>项目：Audio Plugins For Android (aap-core)，<a href="https://github.com/atsushieno/aap-core">https://github.com/atsushieno/aap-core</a></li>
+<li>版权：Copyright (c) 2019-* Audio Plugins For Android developers</li>
+<li>许可：MIT（原文见 <a href="licenses/aap-kotlin/AAP-core-MIT.txt"><code>licenses/aap-kotlin/AAP-core-MIT.txt</code></a>）</li>
+<li>包含方式：<code>libandroidaudioplugin.so</code>（aap-core 宿主库）、<code>libaapbridge.so</code>（DS Studio 的 C ABI 桥）以及 <code>classes3.dex</code> 中的 aap-core Kotlin 类。桥接代码（<code>android/aap/aap_bridge.cpp</code> 等）由 DS Studio 编写。</li>
+</ul>
+<h2>Kotlin 标准库与 kotlinx-coroutines</h2>
+<ul>
+<li>项目：Kotlin，<a href="https://github.com/JetBrains/kotlin">https://github.com/JetBrains/kotlin</a>；kotlinx.coroutines，<a href="https://github.com/Kotlin/kotlinx.coroutines">https://github.com/Kotlin/kotlinx.coroutines</a></li>
+<li>版权：Copyright JetBrains s.r.o. 及各自贡献者</li>
+<li>许可：Apache License 2.0（原文见 <a href="licenses/Apache-2.0.txt"><code>licenses/Apache-2.0.txt</code></a>）</li>
+<li>包含方式：<code>classes3.dex</code> 中包含 Kotlin 标准库和 kotlinx-coroutines 的类，用于 AAP 插件宿主。</li>
+</ul>
+<h2>字体</h2>
+<ul>
+<li><strong>应用图标</strong>：改编自 “Melon” by afitrose（<a href="https://www.freepik.com/icon/melon_5079192">https://www.freepik.com/icon/melon_5079192</a>），
+  Free for commercial use WITH ATTRIBUTION；原始说明见 <code>assets/branding/README.md</code>。</li>
+<li><strong>Inter</strong>：Copyright (c) 2016 The Inter Project Authors，SIL Open Font License 1.1，原文见
+  <a href="licenses/fonts/Inter-OFL.txt"><code>licenses/fonts/Inter-OFL.txt</code></a>。文件名：<code>Inter-Regular.ttf</code>、<code>Inter-SemiBold.ttf</code>、<code>Inter-Bold.ttf</code>、<code>Inter-Italic.ttf</code>。</li>
+<li><strong>JetBrains Mono</strong>：Copyright 2020 The JetBrains Mono Project Authors，SIL Open Font License 1.1，原文见
+  <a href="licenses/fonts/JetBrainsMono-OFL.txt"><code>licenses/fonts/JetBrainsMono-OFL.txt</code></a>。文件名：<code>JetBrainsMono-Regular.ttf</code>、<code>JetBrainsMono-Bold.ttf</code>。</li>
+<li><strong>Open Sans</strong>：Copyright 2020 The Open Sans Project Authors，SIL Open Font License 1.1，原文见
+  <a href="https://github.com/mmmmsqq/DS-Studio-Mobile/blob/main/assets/fonts/OFL.txt"><code>assets/fonts/OFL.txt</code></a> 和 <a href="licenses/fonts/OpenSans-OFL.txt"><code>licenses/fonts/OpenSans-OFL.txt</code></a>。</li>
+<li><strong>Droid Sans Fallback 子集（DSCJK.ttf）</strong>：Copyright 2006–2010 Google Corp.，Apache License 2.0；由 DS Studio 从 <code>DroidSansFallbackFull.ttf</code> 提取，只保留程序用到的字符。原文见 <a href="licenses/Apache-2.0.txt"><code>licenses/Apache-2.0.txt</code></a>。</li>
+<li><strong>Lemon Studio 的插件编辑器字体</strong>：Barlow、Cuprum（SIL OFL 1.1）和 Tabler Icons（MIT）详见上面的 Honeydew 原声明。</li>
+</ul>
+<h2>音色库与声音素材</h2>
+<p>随完整 APK 分发的音色库来自下列来源。CC0 素材无需署名，但仍在此列出；其中 <strong>Greg Sullivan’s E-Pianos 采用 CC BY 3.0</strong>，必须保留作者署名和许可证链接。MIT、公有领域声明和 University of Iowa 素材按其各自要求保留声明。应用内 <code>SETTINGS → Sound credits</code> 也应保留完整列表。</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Author</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/KristofferKarlAxelEkstrand/AKWF-FREE">Adventure Kid Waveforms (AKWF-FREE)</a></td>
+<td>Kristoffer Ekstrand (Adventure Kid)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/GregSullivan.E-Pianos">Greg Sullivan’s E-Pianos</a></td>
+<td>Greg Sullivan; SFZ mapping by kinwie</td>
+<td><a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Organ/pipe-organ.html">FreePats Church Organ Emulation</a></td>
+<td>Roberto (FreePats)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/OrchestralStrings/harp.html">FreePats Concert Harp</a></td>
+<td>Versilian Studios samples, assembled by Roberto (FreePats)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Organ/electric-organ.html">FreePats Electric Organ Emulations</a></td>
+<td>Roberto (FreePats); Strix SoundFont Team (percussive, rock)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/ElectricPiano/synthesized-piano.html">FreePats FM Pianos</a></td>
+<td>FreePats project and contributors</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html">FreePats FSBS Clean Guitars</a></td>
+<td>FreePats project and contributors</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Piano/honky-tonk-piano.html">FreePats Old Piano FB</a></td>
+<td>FreePats project and contributors</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Guitar/acoustic-guitar.html">FreePats Spanish Classical Guitar</a></td>
+<td>Roberto (FreePats)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Synthesizer/synth-bass.html">FreePats Synth Bass</a></td>
+<td>FreePats project and contributors</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Synthesizer/synth-lead.html">FreePats Synth Lead</a></td>
+<td>FreePats project and contributors</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Synthesizer/synth-pad.html">FreePats Synth Pad</a></td>
+<td>FreePats project and contributors</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html">FreePats Upright Piano KW</a></td>
+<td>Gonzalo and Roberto (FreePats)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://shop.karoryfer.com/pages/free-black-and-green-guitars">Black and Green Guitars</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer-bigcat.cello">Bigcat Cello</a></td>
+<td>Karoryfer Lecolds x bigcat instruments (cellist Kamila Borowiak)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/body_percussion">Body Percussion</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.caveman-cosmonaut">Caveman Cosmonaut</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://shop.karoryfer.com/pages/free-emilyguitar">Emilyguitar</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.frankensnare">Frankensnare</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.growlybass">Growlybass</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/Karoryfer.TheHatWithThePhat">The Hat With The Phat</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.meatbass">Meatbass</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://shop.karoryfer.com/pages/free-shinyguitar">Shinyguitar</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://shop.karoryfer.com/pages/free-sneakybass">Sneakybass</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://shop.karoryfer.com/pages/free-string-cyborgs">String Cyborgs</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.swirly-drums">Swirly Drums</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.unruly-drums">Unruly Drums</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/karoryfer.war-tuba">War Tuba</a></td>
+<td>Karoryfer Samples</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://kenney.nl/assets/digital-audio">Digital Audio</a></td>
+<td>Kenney (kenney.nl)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://kenney.nl/assets/impact-sounds">Impact Sounds</a></td>
+<td>Kenney (kenney.nl)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://kenney.nl/assets/interface-sounds">Interface Sounds</a></td>
+<td>Kenney (kenney.nl)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://kenney.nl/assets/rpg-audio">RPG Audio</a></td>
+<td>Kenney (kenney.nl)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://kenney.nl/assets/sci-fi-sounds">Sci-fi Sounds</a></td>
+<td>Kenney (kenney.nl)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/facebookincubator/Meta-open-sound">Meta Piano, Steel Guitar and Nylon Guitar</a></td>
+<td>Meta Creative Audio, Meta Platforms, Inc.</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/">MuseScore_General</a></td>
+<td>S. Christian Collins; FluidR3 by Frank Wen; FluidR3Mono by Michael Cowgill; MuseScore</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><a href="https://opengameart.org/content/512-sound-effects-8-bit-style">512 Sound Effects (8-bit style)</a></td>
+<td>SubspaceAudio (Juhani Junkala)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://shop.karoryfer.com/pages/free-osiris-piano">Osiris Piano</a></td>
+<td>Karoryfer Samples x Versilian Studios</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a></td>
+<td>Alexander Holm</td>
+<td>Public domain declaration</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/SplendidGrandPiano">Splendid Grand Piano</a></td>
+<td>AKAI Professional (samples); SFZ by sfzinstruments</td>
+<td>Public domain declaration</td>
+</tr>
+<tr>
+<td><a href="https://theremin.music.uiowa.edu/MIS.html">University of Iowa Musical Instrument Samples</a></td>
+<td>Lawrence Fritts and the University of Iowa Electronic Music Studios</td>
+<td>Unrestricted use; notice included</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sgossner/VCSL">Versilian Community Sample Library</a></td>
+<td>Versilian Studios LLC (Sam Gossner)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sfzinstruments/virtuosity_drums">Virtuosity Drums</a></td>
+<td>Versilian Studios x Karoryfer Samples (drummer Austin McMahon)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a></td>
+<td>Versilian Studios LLC (Sam Gossner)</td>
+<td>CC0</td>
+</tr>
+<tr>
+<td>Honeydew procedural sounds</td>
+<td>The Honeydew contributors</td>
+<td>CC0</td>
+</tr>
+</tbody>
+</table>
+<h2>DS Studio 新增代码</h2>
+<ul>
+<li>DS 系列插件（<code>crates/ds-*</code>）和 <code>ds-kit</code> 等 DS Studio 新增代码由 DS Studio Mobile 贡献者维护，按 GPL-3.0-or-later 提供；在本发行版中作为整体按 GPL-3.0 分发。</li>
+<li>其中从 Gridline 移植的部分同时受 Gridline 的 GPL-3.0 许可约束，并已在上一节注明；文件头中包含来源说明。</li>
+<li>若某个 DS 插件基于其他第三方代码（未在本文列出的），发布前必须把该来源、版权和许可证补进本文件。</li>
+</ul>
+  </main>
+  <footer>
+    <div class="wrap footer-grid">
+      <div><strong>DS Studio Mobile</strong><br>独立的开源 Android 音乐工作站 · GPL-3.0</div>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="licenses.html">许可证</a>
+        <a href="THIRD_PARTY_NOTICES.html">第三方声明</a>
+        <a href="TRADEMARKS.html">商标声明</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

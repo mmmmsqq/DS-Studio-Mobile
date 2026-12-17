@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>开源许可与第三方声明 — DS Studio Mobile</title>
+  <meta name="description" content="DS Studio Mobile 的 GPL-3.0 许可证、第三方开源组件声明、字体与音色库署名。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="DS Studio Mobile 首页">
+        <span class="brand-mark">DS</span>
+        <span>DS Studio Mobile</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html#features">功能</a>
+        <a href="index.html#download">下载</a>
+        <a href="index.html#opensource">开源</a>
+        <a href="index.html#credits">致谢</a>
+        <a href="licenses.html">许可</a>
+      </nav>
+      <a class="btn small primary" href="https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk">下载 APK</a>
+    </div>
+  </header>
+
+  <main class="wrap legal-page">
+    <a class="backlink" href="index.html">← 返回首页</a>
+    <p class="eyebrow">Licenses &amp; Notices</p>
+    <h1>开源许可与第三方声明</h1>
+    <p class="prose" style="max-width:760px">
+      DS Studio Mobile 是一个自由开源项目。本页面汇总本项目的许可证、第三方组件、字体、
+      音色库和商标声明。安装包、源代码与这些声明一起分发。
+    </p>
+
+    <h2 id="license">一、整体许可证：GNU GPL v3.0</h2>
+    <p>
+      除另有说明外，本项目及其修改按 <strong>GNU General Public License version 3</strong> 发布。
+      完整条款见 <a href="LICENSE.txt">LICENSE.txt</a>，也可在源代码仓库根目录的
+      <a href="https://github.com/mmmmsqq/DS-Studio-Mobile/blob/main/LICENSE.txt">LICENSE.txt</a> 查看。
+    </p>
+    <p>
+      本发行版包含只按 GPL-3.0 授权的 Gridline 代码，因此<strong>整个发行版按 GPL-3.0 分发</strong>，
+      不能声称为 GPL-3.0-or-later。上游 Honeydew、Lemon Studio 等文件若标注
+      “GPL-3.0-or-later”，该许可仍适用于那些文件本身。
+    </p>
+    <h3>再分发时你需要做什么</h3>
+    <ul>
+      <li>随安装包或下载页面提供同一版本的完整对应源代码（包括修改和构建脚本）；</li>
+      <li>保留 GPLv3 许可证文本、版权声明和第三方声明；</li>
+      <li>不添加禁止修改、禁止再分发或仅限个人使用的额外条款；</li>
+      <li>保留本页面、<code>THIRD_PARTY_NOTICES.md</code> 和 <code>licenses/</code> 中的声明；</li>
+      <li>如果你修改了软件，须在源代码中保留显著的修改说明和原版权声明。</li>
+    </ul>
+    <p>
+      GPL 允许你收费分发，也允许商业使用；但收到软件的人同样有权获得源代码并继续再分发。
+      本软件按“现状”提供，不附带任何保证。
+    </p>
+
+    <h2>二、源代码</h2>
+    <p>
+      对应源代码仓库：<a href="https://github.com/mmmmsqq/DS-Studio-Mobile">https://github.com/mmmmsqq/DS-Studio-Mobile</a><br>
+      本版本标签：<code>v0.5.6</code><br>
+      本版本源代码包：<a href="https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6-source.tar.gz">https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6-source.tar.gz</a>
+    </p>
+    <p>
+      源代码包含本项目的修改、构建脚本、随 APK 分发的第三方组件对应源码或其准确获取方式。
+    </p>
+
+    <h2>三、上游项目</h2>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>许可证</th><th>在本项目中的用途</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://github.com/daijro/honeydew">Honeydew</a> 0.5.6</td>
+          <td>GPL-3.0-or-later</td>
+          <td>引擎、界面、工程格式、音色库与 Android 基础</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/ItsAlphaNeon/Lemon-Studio">Lemon Studio</a></td>
+          <td>GPL-3.0-or-later</td>
+          <td>插件宿主、FLP 读写、内置乐器与效果器</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/lolitemaultes/Gridline">Gridline</a> 0.7.9</td>
+          <td>GPL-3.0</td>
+          <td>部分 DSP、插件与编辑器；随附 CLAP 插件套件</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/atsushieno/aap-core">Audio Plugins For Android</a></td>
+          <td>MIT</td>
+          <td>Android 音频插件宿主</td>
+        </tr>
+        <tr>
+          <td>Kotlin 标准库、kotlinx-coroutines</td>
+          <td>Apache-2.0</td>
+          <td>AAP 宿主的 Kotlin 运行时</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      还有从 Honeydew、Lemon Studio 与 Gridline 继承的大量第三方库：Dear ImGui、Lua、RtMidi、
+      Signalsmith Stretch、Rubber Band、CLAP、VST3、LV2、libjuice、libplum、Monocypher、
+      Celemony ARA SDK、dr_libs、stb、nanosvg、nih-plug、vst3-sys、clap-sys 等。
+      每一项的版权、许可证原文和修改说明见完整第三方声明。
+    </p>
+
+    <h2>四、字体、图标与音色</h2>
+    <ul>
+      <li><strong>Inter</strong> — Copyright (c) 2016 The Inter Project Authors，SIL OFL 1.1。</li>
+      <li><strong>JetBrains Mono</strong> — Copyright 2020 The JetBrains Mono Project Authors，SIL OFL 1.1。</li>
+      <li><strong>Open Sans</strong> — Copyright 2020 The Open Sans Project Authors，SIL OFL 1.1。</li>
+      <li><strong>Droid Sans Fallback 子集</strong> — Copyright 2006–2010 Google Corp.，Apache-2.0。</li>
+      <li><strong>Honeydew 图标</strong> — 改编自 afitrose 的 “Melon”，Free for commercial use WITH ATTRIBUTION。</li>
+      <li><strong>音色库</strong> — 包括 Greg Sullivan’s E-Pianos（CC BY 3.0）、MuseScore_General（MIT）、
+        University of Iowa Musical Instrument Samples（Unrestricted use; notice included）以及大量 CC0 素材。
+        完整来源与署名见第三方声明。</li>
+    </ul>
+
+    <h2>五、下载完整文件</h2>
+    <div class="license-cards">
+      <a class="license-card" href="LICENSE.txt">
+        <strong>GNU GPL v3.0 全文</strong>
+        <span>LICENSE.txt</span>
+      </a>
+      <a class="license-card" href="THIRD_PARTY_NOTICES.html">
+        <strong>第三方声明（网页版）</strong>
+        <span>Honeydew、Lemon Studio、Gridline、字体、音色库与全部随附组件</span>
+      </a>
+      <a class="license-card" href="THIRD_PARTY_NOTICES.md">
+        <strong>第三方声明（Markdown）</strong>
+        <span>适合复制到仓库和随源代码分发</span>
+      </a>
+      <a class="license-card" href="TRADEMARKS.html">
+        <strong>商标与独立项目声明</strong>
+        <span>非官方声明和第三方商标说明</span>
+      </a>
+    </div>
+
+    <h2>六、许可证原文与第三方库文件</h2>
+    <p>
+      源代码仓库的 <code>licenses/</code> 目录保存了 Gridline 及其第三方库、Inter、JetBrains Mono、
+      Open Sans、Apache-2.0、GPL-2.0 等许可证原文。GitHub 上的副本：
+      <a href="https://github.com/mmmmsqq/DS-Studio-Mobile/tree/main/licenses">licenses/</a>。
+    </p>
+
+    <h2>七、商标</h2>
+    <p>
+      DS Studio Mobile 与 Image-Line、FabFilter、iZotope、Waves、Antares、Xfer Records、
+      Universal Audio、Valhalla DSP、KSHMR 等公司或品牌没有关联，也未获得其授权或认可。
+      第三方产品名称和商标归其各自所有者所有。详见 <a href="TRADEMARKS.html">商标声明</a>。
+    </p>
+
+    <p class="muted" style="margin-top:32px">
+      版本：0.5.6 · 更新日期：2026-12-18<br>
+      如果发现署名或来源遗漏，请通过源代码仓库的 issue 告知我们，我们会尽快更正。
+    </p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong>DS Studio Mobile</strong><br>
+        独立的开源 Android 音乐工作站 · GPL-3.0
+      </div>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="https://github.com/mmmmsqq/DS-Studio-Mobile">源代码</a>
+        <a href="licenses.html">许可证</a>
+        <a href="THIRD_PARTY_NOTICES.html">第三方声明</a>
+        <a href="TRADEMARKS.html">商标声明</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
