@@ -27,7 +27,7 @@
 | 安装包 | [DS Studio Mobile APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk) |
 | 文件大小 | 约 828 MiB |
 | 系统要求 | Android 8.0（API 26）或更高，arm64-v8a |
-| SHA-256 | 以 Release 页的 `SHA256SUMS` 为准 |
+| SHA-256 | 见 [SHA256SUMS.txt](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/SHA256SUMS.txt) |
 
 APK 使用发布签名，不是 Google Play 版本。可以从浏览器下载安装；首次安装需要在系统里允许“安装未知应用”。
 
