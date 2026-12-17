@@ -2,7 +2,7 @@
 
 **DS Studio Mobile** 是一个面向 Android 的自由开源音乐工作站：在手机上完成编曲、录音、混音，并使用内置乐器、效果器和插件。
 
-[下载 APK]({{APK_URL}}) · [获取源代码]({{REPO_URL}}) · [第三方声明](THIRD_PARTY_NOTICES.md) · [商标声明](TRADEMARKS.md)
+[下载 APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk) · [获取源代码](https://github.com/mmmmsqq/DS-Studio-Mobile) · [第三方声明](THIRD_PARTY_NOTICES.md) · [商标声明](TRADEMARKS.md)
 
 > 本项目的整体许可证是 **GNU GPL v3.0**。你可以使用、研究、修改、再分发它，也可以收费分发；
 > 再分发时需按 GPL 提供对应源代码并保留许可证和署名。详见[许可证](#许可证)。
@@ -22,12 +22,12 @@
 
 | 项目 | 内容 |
 |---|---|
-| 最新版本 | {{VERSION}} |
-| 发布日期 | {{RELEASE_DATE}} |
-| 安装包 | [DS Studio Mobile APK]({{APK_URL}}) |
-| 文件大小 | {{APK_SIZE}} |
+| 最新版本 | 0.5.6 |
+| 发布日期 | 2026-12-18 |
+| 安装包 | [DS Studio Mobile APK](https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6.apk) |
+| 文件大小 | 约 828 MiB |
 | 系统要求 | Android 8.0（API 26）或更高，arm64-v8a |
-| SHA-256 | `{{SHA256}}` |
+| SHA-256 | 以 Release 页的 `SHA256SUMS` 为准 |
 
 APK 使用发布签名，不是 Google Play 版本。可以从浏览器下载安装；首次安装需要在系统里允许“安装未知应用”。
 
@@ -35,9 +35,9 @@ APK 使用发布签名，不是 Google Play 版本。可以从浏览器下载安
 
 按 GNU GPL v3.0 的要求，对应源代码与安装包一同提供：
 
-- 源代码仓库：{{REPO_URL}}
-- 本版本标签：{{TAG}}
-- 源代码压缩包：{{SOURCE_URL}}
+- 源代码仓库：https://github.com/mmmmsqq/DS-Studio-Mobile
+- 本版本标签：v0.5.6
+- 源代码压缩包：https://github.com/mmmmsqq/DS-Studio-Mobile/releases/download/v0.5.6/DSStudio-0.5.6-source.tar.gz
 
 源代码包括本项目的修改、构建脚本和第三方组件的对应源码或获取方式。使用的上游项目：
 
@@ -64,7 +64,7 @@ Gridline、Honeydew 与 Lemon Studio 的版权归各自贡献者所有。它们�
 
 ## 许可证
 
-除另有说明外，本项目及其修改按 **GNU General Public License v3.0** 发布，完整条款见 [LICENSE](LICENSE)。
+除另有说明外，本项目及其修改按 **GNU General Public License v3.0** 发布，完整条款见 [LICENSE.txt](LICENSE.txt)。
 
 为什么是 GPL-3.0 而不是 GPL-3.0-or-later：本项目包含 Gridline 的代码，而 Gridline 只按 GPL-3.0 许可。
 因此整个组合作品按 GPL-3.0 分发；来自 Honeydew、Lemon Studio 及其他上游的文件若标注
