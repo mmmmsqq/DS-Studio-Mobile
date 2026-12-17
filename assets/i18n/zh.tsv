@@ -1,0 +1,814 @@
+Play	播放
+Stop	停止
+Record	录音
+Save	保存
+Open	打开
+Undo	撤销
+Redo	重做
+Help	帮助
+Mixer	混音台
+Master	主控
+Effects	效果器
+Instruments	乐器
+Samples	采样
+Song	歌曲
+Project	工程
+Export	导出
+Import	导入
+Tempo	速度
+Playlist	播放列表
+Piano Roll	钢琴卷帘
+Browser	浏览器
+Settings	设置
+File	文件
+Edit	编辑
+View	视图
+Tools	工具
+Options	选项
+Add	添加
+Remove	移除
+Delete	删除
+Rename	重命名
+Duplicate	再制
+Cut	剪切
+Copy	复制
+Paste	粘贴
+Cancel	取消
+OK	确定
+Yes	是
+No	否
+Close	关闭
+New	新建
+Load	载入
+Level	电平
+Gain	增益
+Pan	声像
+Drive	驱动
+Frequency	频率
+Mode	模式
+Input	输入
+Output	输出
+Scale	音阶
+Channel	通道
+Visual	视觉
+Reference	参考
+Rate	速率
+Amount	数量
+Attack	起音
+Decay	衰减
+Sustain	延音
+Release	释音
+Cutoff	截止频率
+Resonance	共振
+Sync	同步
+Keys	键位
+Strip	条带
+Pattern	样式
+Note	音符
+Bar	小节
+Beat	拍
+Loop	循环
+SONGS	歌曲
+PROJECT	工程
+SETTINGS	设置
+UPDATES	更新
+Input device:	输入设备：
+MIDI driver:	MIDI 驱动：
+Scan Bluetooth MIDI Devices	扫描蓝牙 MIDI 设备
+Audio:	音频：
+Multi core processing	多核处理
+Audio buffer size	音频缓冲区大小
+Native	原生
+Enable background audio (iOS Only)	启用后台音频（仅 iOS）
+Sound mode:	声音模式：
+STABLE	稳定
+Sample memory limit:	采样内存限制：
+Auto	自动
+Play notes that started earlier	播放提前开始的音符
+Recording:	正在录音：
+Audio input:	音频输入：
+Default	默认
+Input gain	输入增益
+Enable audio recording latency compensation	启用录音延迟补偿
+Calibrate	校准
+Enable multitrack recording	启用多轨录音
+Metronome when recording	录音时使用节拍器
+Enable count-in when recording	录音时启用预备拍
+Metronome level	节拍器音量
+Not available	不可用
+Standard	标准
+User interface:	用户界面：
+Theme:	主题：
+Scale:	缩放：
+Animation:	动画：
+Full	完整
+Scan Bluetooth MIDI Devices	扫描蓝牙 MIDI 设备
+Audio:	音频：
+Audio buffer size	音频缓冲区大小
+Sound mode:	声音模式：
+Sample memory limit:	采样内存限制：
+Recording:	正在录音：
+Audio input:	音频输入：
+Input gain	输入增益
+Metronome level	节拍器音量
+User interface:	用户界面：
+Theme:	主题：
+Theme creator	主题创建器
+Scaling:	缩放：
+Animation:	动画：
+Screen orientation:	屏幕方向：
+Show value while dragging	拖动时显示数值
+Application:	应用：
+Enable ghost notes	启用幽灵音符
+Show key names on keyboard and piano roll	在键盘和钢琴卷帘上显示音名
+Set middle C to C4	把中央 C 设为 C4
+Show range labels on keyboard	在键盘上显示音域标记
+Keyboard in pickers	选择器中的键盘
+Continuous scrolling during playback	播放时连续滚动
+Show hidden tracks	显示隐藏轨道
+Show CPU and RAM meters	显示 CPU 和内存表
+Show performance overlay	显示性能浮层
+Project version size limit:	工程版本大小限制：
+Enable sharing files with nearby devices	启用与附近设备共享文件
+Library folders:	库文件夹：
+Needs All files access	需要“所有文件访问”权限
+Allow access	允许访问
+Remove a library folder	移除库文件夹
+Advanced:	高级：
+Share logs	分享日志
+Restore demo songs	恢复演示曲
+Restore default settings	恢复默认设置
+Cloud backup:	云备份：
+You are not signed in	你尚未登录
+Sign In	登录
+Sync automatically	自动同步
+Sync only when connected to WiFi	仅在连接 WiFi 时同步
+Sound credits	音色版权信息
+Sound library	内置音色库
+Download	下载
+User folder:	用户文件夹：
+Open user folder	打开用户文件夹
+Original content:	原始内容：
+Open folder	打开文件夹
+Save New	另存为
+Quick Render	快速渲染
+Project info:	工程信息：
+Project Length:	工程长度：
+Time spent on project:	已用时间：
+Project started on:	工程创建于：
+Project last saved on:	上次保存于：
+Tempo:	速度：
+Samplerate:	采样率：
+Metadata:	元数据：
+Title:	标题：
+Author:	作者：
+Album:	专辑：
+Genre:	风格：
+Year:	年份：
+Comment:	备注：
+Online link:	在线链接：
+Click to edit	点击编辑
+Write tags on export	导出时写入标签
+Lock metadata forever	永久锁定元数据
+View project versions	查看工程版本
+Performance:	性能：
+Clear	清除
+Press play to analyze performance	按播放来分析性能
+Hide	隐藏
+Demo songs	演示曲
+Select all	全选
+Create folder	新建文件夹
+Back	返回
+Sort	排序
+Select	选择
+Search	搜索
+Accent	强调色
+Add folder	添加文件夹
+Any available	任意可用
+Archive	压缩包
+Authentication token	认证令牌
+Background	背景
+Background transparency	背景透明度
+Black key	黑键
+Black key disabled	黑键（禁用）
+Check for updates automatically	自动检查更新
+Check now	立即检查
+Checking for updates...	正在检查更新…
+Clay	陶土
+Clone	克隆
+Control fill	控件填充
+Convert to FLAC	转换为 FLAC
+Converting to FLAC...	正在转换为 FLAC…
+Custom	自定义
+Delete permanently	永久删除
+Demo Songs	演示曲
+Download sound library	下载音色库
+Download sounds over mobile data	允许用流量下载音色
+Enable MCP control	启用 MCP 控制
+Enter folder name	输入文件夹名
+Enter name	输入名称
+Enter theme name	输入主题名
+Failed to convert to FLAC.	转换为 FLAC 失败。
+Files	文件
+Folder	文件夹
+Folders anywhere on the phone	手机上任意位置的文件夹
+Forget my plugin folders	清除插件文件夹
+Generate	生成
+Ground	底色
+Hidden	已隐藏
+High Contrast A	高对比 A
+High Contrast B	高对比 B
+Import file	导入文件
+Import folder	导入文件夹
+Inner	内圈
+Install	安装
+Install sound library…	安装音色库…
+Kept	已保留
+Keys	键盘
+Library	库
+Library folders	库文件夹
+Lightness	亮度
+Linked bin	已链接的回收站
+Linked folder	已链接的文件夹
+Load themes	载入主题
+Locked	已锁定
+Loops	循环
+MCP:	MCP：
+MULTITRACK	多轨
+Menu fill	菜单填充
+Minimal	极简
+Mint	薄荷
+Mod Wheel	调制轮
+Module fill	模块填充
+Music	音乐
+NATIVE	原生
+New Song Templates	新建歌曲模板
+Not checked yet.	尚未检查。
+OFF	关
+ON by default	默认开启
+Old	旧
+Other	其他
+PLAY	播放
+Paper	纸
+Playlist tracks	播放列表轨道
+Plugin folders	插件文件夹
+Plugins	插件
+Plugins (VST3, VST2, CLAP):	插件（VST3、VST2、CLAP）：
+Port	端口
+Recent	最近
+Reduced	精简
+Relative	相对
+Release page	发布页
+Remove from the library	从库中移除
+Report a problem	报告问题
+Rescan	重新扫描
+Reset	重置
+Restore	恢复
+STANDARD	标准
+Saturation	饱和度
+Scan	扫描
+Scanning for plugins…	正在扫描插件…
+Send to playlist	发送到播放列表
+Setting the theme will undo changes	设置主题会撤销更改
+Show in	显示位置
+Show in Files...	在文件中显示…
+Slate	石板
+Songs	歌曲
+Sound library:	音色库：
+Status	状态
+Sub	低频
+Swipe for quick save	滑动快速保存
+THEME CREATOR	主题创建器
+Templates	模板
+Text	文字
+Text on accent	强调色上的文字
+Theme name	主题名称
+The file already exists	文件已存在
+The folder already exists	文件夹已存在
+The standard folders, and yabridge's	标准文件夹以及 yabridge 的
+There is no songs folder.	没有歌曲文件夹。
+This is the latest version.	已是最新版本。
+Tune	调音
+Unzip	解压
+Unzipped songs	已解压的歌曲
+User folder	用户文件夹
+User manual	用户手册
+Warning	警告
+What's new	更新内容
+White key	白键
+White key disabled	白键（禁用）
+Deep Purple	深紫
+LOW LATENCY	低延迟
+Built-in mic	内置麦克风
+Built-in mic (back)	内置麦克风（后）
+Enter theme name	输入主题名称
+Channel color modifiers	通道颜色修饰
+Note brightness	音符亮度
+Portrait	竖屏
+Landscape	横屏
+To accurately align recordings with the Playlist please complete the audio recording delay calibration. Disconnect any headphones, turn up the volume and use a quiet location.	为了让录音与播放列表精确对齐，请先完成录音延迟校准。请拔掉耳机、调大音量，并在安静的环境中进行。
+Sending test signal...	正在发送测试信号…
+Failed, too much environment noise. Please do this test in a quiet environment!	失败：环境噪音太大。请在安静的环境中重试！
+Failed, reached timeout. Please remove headphones and use maximum volume!	失败：超时。请拔掉耳机并把音量调到最大！
+Off	关
+On	开
+OFF	关
+ON	开
+Settings	设置
+Default	默认
+Reset	重置
+Volume	音量
+Pan	声像
+VOL	音量
+PAN	声像
+DELAY	延迟
+Delay	延迟
+Copy value	复制数值
+Paste value	粘贴数值
+Enter value...	输入数值…
+Create automation clip	创建自动化片段
+Options	选项
+None	无
+Gains	增益
+Centered	居中
+Final levels	最终电平
+State and timing	状态与时序
+LIN	线性
+WAVE	波形
+Depth	深度
+Rate	速率
+Feedback	反馈
+Spread	扩散
+Width	宽度
+Mix	混合
+Dry	干声
+Wet	湿声
+Free	自由
+Detune	失谐
+Octave	八度
+Semi	半音
+Fine	微调
+Cutoff	截止频率
+Resonance	共振
+Drive	驱动
+Output	输出
+Input	输入
+Sidechain	侧链
+Bypass	旁通
+Mono	单声道
+Stereo	立体声
+Loop	循环
+Reverse	反向
+Centered	居中
+Centred	居中
+Final levels	最终电平
+HOME	主页
+Type in value	输入数值
+Panning	声像
+MIX	混合
+Use loop points	使用循环点
+Data	数据
+Targets	目标
+Smooth	平滑
+Sine	正弦
+Mode	模式
+RES	共振
+ATT	起音
+Equaliser	均衡器
+Normalize	标准化
+NONE	无
+LIST	列表
+Checked against FL	已对照 FL 校验
+Version 1	版本 1
+Triangle	三角波
+Cut	截止
+Copy	复制
+Coefficients	系数
+SMOOTH	平滑
+CUT	截止
+Pitch	音高
+Panning law: Triangular	声像规律：三角
+Lightmode	浅色模式
+Synth	合成器
+Peaking	峰值
+Filter type	滤波类型
+LFO speed	LFO 速度
+Pulse	脉冲
+Flip vertically	垂直翻转
+Medium	中等
+Unison	齐奏
+Snap to grid	吸附到网格
+Per sample	逐采样
+Mod A	调制 A
+Mod B	调制 B
+PITCH	音高
+OUT	输出
+PHASE	相位
+LOW	低
+HIGH	高
+MODE	模式
+TEMPO	速度
+REL	释音
+Audio files	音频文件
+Open	打开
+Attack time	起音时间
+AMT	数量
+TENSION	张力
+Tempo	速度
+WET	湿声
+TIME	时间
+STEREO	立体声
+LEVEL	电平
+VOLUME	音量
+Right	右
+Left	左
+HQ Enhanced	高品质增强
+Reverse	反向
+Sample start offset	采样起点偏移
+Patches	音色
+Packs	音色包
+Project	工程
+Highlight	高亮
+Paste replace	粘贴替换
+Detect beats	检测节拍
+Low shelf	低频搁架
+High shelf	高频搁架
+Shape	形状
+Tempo-based time	按速度计时
+Hold	保持
+Single curve	单曲线
+Double curve	双曲线
+High pass	高通
+Low pass	低通
+Minimize	最小化
+Save preset	保存预设
+Move up	上移
+Move down	下移
+Insert above	在上方插入
+Insert below	在下方插入
+Replace	替换
+Add Module	添加模块
+Add Send	添加发送
+Add MIDI Send	添加 MIDI 发送
+SAMPLE	采样
+FILTER	滤波器
+FLT ENV	滤波包络
+FRQ ENV	频率包络
+Fine Tune	微调音高
+Legato	连奏
+Modules	模块
+MASTER	主控
+Play truncated notes	播放被截断的音符
+Playback sample rate:	播放采样率：
+Follow song	跟随歌曲
+44100 Hz	44100 赫兹
+48000 Hz	48000 赫兹
+# 弹窗与菜单（轨道菜单 / 片段 / 钢琴卷帘 / Humanize / 通道设置）
+Show Tracks	显示轨道
+Hide tracks	隐藏轨道
+Channel Settings	通道设置
+Clone Channel	克隆通道
+Insert Channel	插入通道
+Delete Track	删除轨道
+Show track	显示轨道
+Hide track	隐藏轨道
+Expand	展开
+Collapse	折叠
+Collapse all	全部折叠
+Expand all	全部展开
+Delete Channel	删除通道
+Import MIDI Tracks	导入 MIDI 轨道
+Save as MIDI	保存为 MIDI
+Burn Notes to Track	音符写入轨道
+Add Track	添加轨道
+Add MIDI CC track…	添加 MIDI CC 轨道…
+Add Pitch Bend track	添加弯音轨道
+Sync All Samples	同步全部采样
+Load Drumset	载入鼓组
+Save Drumset	保存鼓组
+Add StepSeq Track	添加步进音序轨道
+Add Notes Track	添加音符轨道
+Snap	吸附
+More...	更多...
+Slice	切片
+Unlink loop	解除循环链接
+Combine	合并
+Mute	静音
+Unmute	取消静音
+Select All	全选
+Chop...	切分...
+Match tempo...	匹配速度...
+Replace sample...	替换采样...
+Detect key...	检测调性...
+Copied	已复制
+New Clip	新片段
+Set length 1/16	设为 1/16 长度
+Set length 1/8	设为 1/8 长度
+Set length 1/4	设为 1/4 长度
+Set length 1/2	设为 1/2 长度
+Set length 1/1	设为 1/1 长度
+Snap to Scale	吸附到音阶
+Guess Scale...	推测音阶...
+Humanize	人性化
+Double Up	时值加倍
+Double Down	时值减半
+Slice...	切片...
+Toggle Slide	切换滑音
+Transpose +1	移调 +1
+Transpose -1	移调 -1
+Transpose +12	移调 +12
+Transpose -12	移调 -12
+Transpose by...	移调...
+Ghosts	幽灵音符
+Show more	展开更多
+Show less	收起
+Choose	选择
+Disable	禁用
+Please select at least three different notes.	请至少选择三个不同的音符。
+No exact matches found.	未找到完全匹配的音阶。
+Randomize	随机化
+Timing	起音时间
+Length	长度
+Velocity	力度
+Modulators	调制
+Velocity to Length	力度 → 长度
+Pitch to Length	音高 → 长度
+Base adjustments	基础调整
+Seed	种子
+New seed	新种子
+Apply to	应用到
+Selected	所选
+All	全部
+Apply	应用
+Channel Name	通道名称
+Channel Color	通道颜色
+MIDI Input	MIDI 输入
+MIDI Channel	MIDI 通道
+Enter Channel Name	输入通道名称
+Device	设备
+# 保存 / 导出渲染 / 新建歌曲 弹窗
+File Name	文件名
+Send	发送
+Save project version	保存为新版本
+Project (.flm)	工程 (.flm)
+Project (.flp)	工程 (.flp)
+Project Archive	工程压缩包
+Compressed Audio	压缩音频
+Lossless FLAC Audio	无损 FLAC 音频
+MIDI Sequence	MIDI 序列
+Audio Wave	音频波形
+Apply note effects	应用音符效果
+Estimated length:	预计长度：
+Normalize level	标准化电平
+High quality	高音质
+Split mixer tracks	分轨导出
+Enable master FX	启用主控效果
+Include rendered audio	包含渲染音频
+Sample rate	采样率
+Range	范围
+Tail	尾音
+Render	渲染
+Full song	整首
+Trim initial silence	修剪开头静音
+Selection	选区
+Leave remainder	保留余下
+Cut remainder	裁掉余下
+Wrap remainder	循环余下
+Time signature:	拍号：
+Time division:	拍分单位：
+Empty	空白
+Audio Recording	录音工程
+# 工程信息面板
+Full screen (notch)	全屏（越过刘海）
+SYNTH	合成
+ECHO	回声
+MISC	杂项
+NOTE EFFECT	音符效果
+LEMON STUDIO	柠檬工作室
+PLUGIN INSTRUMENTS	插件乐器
+PLUGIN EFFECTS	插件效果
+Instrument	乐器
+Rack Preset	机架预设
+Drums	鼓
+Sampler	采样器
+Utility	实用工具
+Dynamics	动态
+Distortion	失真
+Delay & reverb	延迟与混响
+Modulation	调制
+Spectral	频谱
+Multi FX	多重效果
+Routing	路由
+Controller	控制器
+Imported	导入
+Filter	滤波器
+Top Level	顶层
+Category	分类
+# 2026-12 新增：保存确认弹窗 / 控制菜单 / 键盘设置条 / 音阶名称 / 语言设置
+You have unsaved changes. Please choose an option before proceeding.	有未保存的更改。请选择操作后再继续。
+Discard changes	放弃更改
+Link to MIDI CC	链接到 MIDI CC
+Link to Mod Wheel	链接到调制轮
+Unlink from MIDI CC	取消 MIDI CC 链接
+Add automation track	添加自动化轨道
+Link to recent control	链接到最近使用的控件
+Fine tune control	微调控件
+Project Key	工程调性
+Project Scale	工程音阶
+Keyboard	键盘
+Classic	经典
+Chords	和弦
+Strum	扫弦
+Close Editor	关闭编辑器
+Open Editor	打开编辑器
+Pitch and mod wheels	弯音轮和调制轮
+Two keyboard rows	双排键盘
+Language:	语言：
+frames	帧
+Major	大调
+Major Bebop	大调比波普
+Major Bulgarian	保加利亚大调
+Major Pentatonic	大调五声音阶
+Major Persian	波斯大调
+Major Polymode	多模式大调
+Lydian	利底亚调式
+Mixolydian	混合利底亚调式
+Phrygian Dominant	弗里吉亚属调式
+Minor	小调
+Minor Harmonic	和声小调
+Minor Hungarian	匈牙利小调
+Minor Melodic	旋律小调
+Minor Natural	自然小调
+Minor Neapolitan	那不勒斯小调
+Minor Pentatonic	小调五声音阶
+Minor Polymode	多模式小调
+Minor Romanian	罗马尼亚小调
+Dorian	多利亚调式
+Phrygian	弗里吉亚调式
+Locrian	洛克拉调式
+Chromatic	半音阶
+Arabic	阿拉伯音阶
+Blues	布鲁斯音阶
+Diminished	减音阶
+Dominant Bebop	属音比波普
+Egyptian	埃及音阶
+Enigmatic	神秘音阶
+Hirajoshi	平调子音阶
+Iwato	岩户音阶
+Japanese Insen	日本阴旋音阶
+Locrian Super	超级洛克拉调式
+Neapolitan	那不勒斯音阶
+Whole Tone	全音音阶
+# 2026-12 新增：区域菜单 / 音频编辑菜单 / 段落设置
+Deselect	取消选择
+Insert space	插入空白
+Copy to playhead	复制到播放头
+Move to playhead	移动到播放头
+Delete space	删除空白
+Trim selection	裁剪选区
+Insert silence	插入静音
+Fade In	淡入
+Fade Out	淡出
+Detect key	检测调性
+Section…	段落…
+Section Settings	段落设置
+Section Name	段落名称
+Enter Section Name	输入段落名称
+Color	颜色
+# 2026-12 新增：步进/鼓编辑器（SWING、Repeat）、机架发送（SENDS、Create FX Channel、Disconnected from MASTER）
+SWING	摇摆
+Repeat	重复
+SENDS	发送
+Create FX Channel	创建效果通道
+Disconnected from MASTER	已与主控断开
+# 2026-12 新增：音频片段底部条（电平/声像/速度/音高、REV/SYNC）与删除/确认弹窗
+Level:	电平:
+Pan:	声像:
+Speed:	速度:
+Pitch:	音高:
+center	居中
+left	左
+right	右
+semitone	半音
+semitones	半音
+REV	反转
+SYNC	同步
+Keep	保留
+Later	稍后
+Folder…	文件夹…
+From file…	从文件…
+ZIP file…	ZIP 文件…
+Are you sure you want to restore default settings?	确定要恢复默认设置吗？
+Delete channel? This action cannot be undone.	删除通道？此操作无法撤销。
+Another channel has this FX channel as the output destination. Delete FX channel?	另一个通道的输出目标是此效果通道。要删除效果通道吗？
+Other channels have this FX channel as the output destination. Delete FX channel?	有其他通道的输出目标是此效果通道。要删除效果通道吗？
+Delete empty tracks?	删除空轨道？
+Remove the empty lane too?	同时移除空轨道？
+Delete automation?	删除自动化？
+Delete drum sample? (no undo)	删除鼓采样？（无法撤销）
+Delete empty folder?	删除空文件夹？
+Delete 1 file?	删除 1 个文件？
+files	个文件
+Save new sample or replace the original?	保存为新样本还是替换原样本？
+An error occurred while processing the audio sample.	处理音频样本时出错。
+Replace it?	替换它？
+Download it, or install it from a file?	下载它，或从文件安装？
+Download the sound library?	下载声音库？
+Remove the sound library?	移除声音库？
+# 2026-12 新增：主菜单/设置提示、声音库通知、导入导出与保存提示
+Burning notes to track...	正在烧录音符到轨道…
+Do you want to continue loading this project anyway?	仍要继续加载此工程吗？
+The project was loaded successfully, but some elements may be missing.	工程已加载成功，但部分内容可能缺失。
+Do you want to hide the following metadata?	要隐藏以下元数据吗？
+Do you want to reset 'Time spent on project' to zero?	要将“工程耗时”重置为零吗？
+Hide forever	永久隐藏
+Lock forever	永久锁定
+Proceed with caution!	请谨慎操作！
+THIS CAN NOT BE UNDONE!	此操作无法撤销！
+Including copies or new versions of this project!	包括此工程的副本和新版本！
+You can download or remove it later in SETTINGS.	之后可在设置中下载或移除。
+Save new	另存为新文件
+Set Name	设置名称
+Import automation	导入自动化
+Split MIDI channels	拆分 MIDI 通道
+Installing sound library...	正在安装声音库…
+Restoring demo songs...	正在恢复示例歌曲…
+The sound library is installed.	声音库已安装。
+The sound library is downloaded.	声音库已下载。
+The sound library is removed.	声音库已移除。
+The sound library is missing.	声音库缺失。
+The sound library could not be downloaded.	无法下载声音库。
+The sound library could not be installed.	无法安装声音库。
+The sound library could not be removed.	无法移除声音库。
+Some audio files were missing	部分音频文件缺失
+The song has no sound	此歌曲没有声音
+The microphone could not be opened.	无法打开麦克风。
+Please grant microphone permission to enable audio recording.	请授予麦克风权限以启用录音。
+Audio input is set back to Default.	音频输入已恢复为默认。
+Waiting for Wi-Fi to download it.	正在等待 Wi-Fi 下载。
+The download came damaged. Try again.	下载文件已损坏，请重试。
+The installer is open.	安装程序已打开。
+They download after the update.	它们会在更新后下载。
+Download failed, please check your internet connection and amount of free memory space and try again.	下载失败，请检查网络连接和可用内存后重试。
+There is not enough free space.	可用空间不足。
+It is being downloaded or installed.	正在下载或安装中。
+Something went wrong. Retrying...	出了点问题，正在重试…
+Failed to save project	保存工程失败
+Failed to open project file	打开工程文件失败
+Failed to read project file	读取工程文件失败
+Failed to save file	保存文件失败
+Failed to open project archive	打开工程压缩包失败
+Failed to load project file	加载工程文件失败
+Failed to load preset	加载预设失败
+Failed to compress files	压缩文件失败
+Failed to decompress project archive	解压工程压缩包失败
+Failed to export archive	导出压缩包失败
+Project file has corrupted data.	工程文件数据损坏。
+Import failed	导入失败
+Render complete	渲染完成
+Saved!	已保存！
+Successfully imported	导入成功
+# 2026-12 新增：DS Studio 文件夹内的 Misc 分类
+Misc	杂项
+# 2026-12 新增：保存重名弹窗按钮（Replace files / Keep both）及导出/定位按钮
+Replace files	替换文件
+Keep both	保留两者
+Not now	暂不
+Locate samples...	定位采样…
+Open My Tracks	打开 My Tracks
+Project sorting:	工程排序：
+Letters first	字母优先
+Chinese first	中文优先
+Open-Source Plugins	开源插件
+Mod X	调制 X
+Mod Y	调制 Y
+
+About DS Studio Mobile	关于 DS Studio Mobile
+Version	版本
+DS Studio Mobile is an independent open-source Android music workstation, based on Honeydew, Lemon Studio and Gridline and other projects, with the DS plugin series and a Chinese interface.	DS Studio Mobile 是一个独立的开源 Android 音乐工作站，基于 Honeydew、Lemon Studio 和 Gridline 等项目，并加入 DS 系列插件和中文界面。
+This project is not affiliated with, authorised or endorsed by Image-Line, FabFilter, iZotope, Waves, Antares, Xfer Records or any other company or brand.	本项目与 Image-Line、FabFilter、iZotope、Waves、Antares、Xfer Records 等公司或品牌没有关联，也未获得其授权或认可。
+Licence	许可证
+DS Studio Mobile as a whole is released under the GNU General Public License v3.0.	DS Studio Mobile 整体按 GNU General Public License v3.0 发布。
+You may copy, modify and redistribute the software; any redistribution must:	你可以复制、修改、再分发本软件；再分发时必须：
+- provide the complete corresponding source code;	- 提供完整的对应源代码；
+- keep the GPL licence and copyright notices;	- 保留 GPL 许可证和版权声明；
+- keep the third-party notices and licence texts;	- 保留第三方声明与许可证原文；
+- add no conditions that restrict the rights the GPL grants.	- 不添加限制用户行使 GPL 权利的条款。
+The software is provided “as is”, without any express or implied warranty.	本软件按“现状”提供，不附带任何明示或默示的保证。
+Source code	源代码
+Source for this version:	获取本版本源代码：
+Full licence: LICENSE	完整许可证：LICENSE
+Third-party notices: THIRD_PARTY_NOTICES.md	第三方声明：THIRD_PARTY_NOTICES.md
+Trademark notice: TRADEMARKS.md	商标声明：TRADEMARKS.md
+Upstream projects	上游项目
+- Honeydew (GPL-3.0-or-later): the engine, interface and project formats	- Honeydew（GPL-3.0-or-later）：引擎、界面与工程格式的基础；
+- Lemon Studio (GPL-3.0-or-later): plugins and audio technology	- Lemon Studio（GPL-3.0-or-later）：插件与音频技术；
+- Gridline (GPL-3.0): part of the DSP, plugins and editors	- Gridline（GPL-3.0）：部分 DSP、插件和编辑器；
+- Audio Plugins For Android (MIT)	- Audio Plugins For Android（MIT）；
+- Kotlin, kotlinx-coroutines (Apache-2.0)	- Kotlin、kotlinx-coroutines（Apache-2.0）；
+- Inter, JetBrains Mono, Open Sans (SIL OFL 1.1)	- Inter、JetBrains Mono、Open Sans（SIL OFL 1.1）；
+- Droid Sans Fallback (Apache-2.0)	- Droid Sans Fallback（Apache-2.0）；
+- Sound libraries: Greg Sullivan’s E-Pianos (CC BY 3.0), MuseScore_General (MIT) and a large amount of CC0 material; the full list is in the “Sound libraries and sound material” section of THIRD_PARTY_NOTICES.md	- 音色库：Greg Sullivan’s E-Pianos（CC BY 3.0）、MuseScore_General（MIT）以及大量 CC0 素材，完整列表见 THIRD_PARTY_NOTICES.md 的“音色库与声音素材”。
+Icons and trademarks	图标与商标
+The app icon is derived from “Melon” by afitrose (Free for commercial use WITH ATTRIBUTION).	应用图标改编自 afitrose 的 “Melon”（Free for commercial use WITH ATTRIBUTION）。
+Other product names and trademarks belong to their respective owners.	其他产品名称和商标归其各自所有者所有。

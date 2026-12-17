@@ -1,0 +1,711 @@
+#include "Theme.h"
+#include "../../third_party/imgui/imgui_internal.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace gl::theme {
+
+namespace {
+Palette gPal;
+Palette gBasePal;
+bool gDark = true;
+uint64_t gThemeGen = 0;
+MarkTextureFn gMarkTex = nullptr;
+
+constexpr ImU32 hex(uint32_t rrggbb, uint8_t a = 255) {
+  return IM_COL32((rrggbb >> 16) & 0xFF, (rrggbb >> 8) & 0xFF, rrggbb & 0xFF, a);
+}
+}  // namespace
+
+const Palette& pal() { return gPal; }
+
+ImU32 popupBg(const Palette& p) { return p.dark ? mix(p.surface900, p.surface800, 0.35f) : mix(p.surface800, p.paper, 0.6f); }
+
+namespace {
+std::vector<Palette> gPalStack;
+}  // namespace
+
+void pushPalette(const Palette& p) {
+  gPalStack.push_back(gPal);
+  gPal = p;
+}
+
+void popPalette() {
+  if (gPalStack.empty()) return;
+  gPal = gPalStack.back();
+  gPalStack.pop_back();
+}
+
+void resetPaletteStack() {
+  if (gPalStack.empty()) return;
+  gPal = gBasePal;
+  gPalStack.clear();
+}
+
+uint64_t generation() { return gThemeGen; }
+
+bool isDark() { return gDark; }
+
+ImU32 rgb(uint32_t rrggbb, float alpha) {
+  const float a = std::isfinite(alpha) ? std::clamp(alpha, 0.0f, 1.0f) : 1.0f;
+  return hex(rrggbb, static_cast<uint8_t>(a * 255.0f + 0.5f));
+}
+
+ImU32 withAlpha(ImU32 c, float a) {
+  const float af = std::isfinite(a) ? std::clamp(a, 0.0f, 1.0f) : 1.0f;
+  uint32_t al = static_cast<uint32_t>(((c >> IM_COL32_A_SHIFT) & 0xFF) * af + 0.5f) & 0xFFu;
+  return (c & ~IM_COL32_A_MASK) | (al << IM_COL32_A_SHIFT);
+}
+
+ImU32 mix(ImU32 a, ImU32 b, float t) {
+  const float tf = std::isfinite(t) ? std::clamp(t, 0.0f, 1.0f) : 0.0f;
+  auto ch = [&](int s) {
+    float x = static_cast<float>((a >> s) & 0xFF), y = static_cast<float>((b >> s) & 0xFF);
+    const float v = std::clamp(x + (y - x) * tf + 0.5f, 0.0f, 255.0f);
+    return (static_cast<ImU32>(v) & 0xFFu) << s;
+  };
+  return ch(IM_COL32_R_SHIFT) | ch(IM_COL32_G_SHIFT) | ch(IM_COL32_B_SHIFT) | ch(IM_COL32_A_SHIFT);
+}
+
+ImVec4 vec(ImU32 c) { return ImGui::ColorConvertU32ToFloat4(c); }
+
+ImU32 lit(ImU32 role) { return gPal.dark ? role : mix(role, (role & IM_COL32_A_MASK) | hex(0x101418, 0), 0.34f); }
+ImU32 litRole(uint32_t rrggbb, float alpha) { return lit(rgb(rrggbb, alpha)); }
+
+ImU32 content(uint32_t rrggbb, float alpha) {
+  ImU32 c = rgb(rrggbb, alpha);
+  if (gPal.dark) return c;
+  const int r = (rrggbb >> 16) & 0xFF, g = (rrggbb >> 8) & 0xFF, b = rrggbb & 0xFF;
+  const int hi = std::max({r, g, b}), lo = std::min({r, g, b});
+  if (hi - lo < 32 && hi < 150) return mix(c, withAlpha(gPal.lineStrong, alpha), 0.55f);  // neutral dark grey
+  return c;
+}
+
+ImU32 contrastText(ImU32 bg) {
+  ImVec4 v = vec(bg);
+  float lum = 0.2126f * v.x + 0.7152f * v.y + 0.0722f * v.z;
+  return lum > 0.55f ? hex(0x000000) : hex(0xFFFFFF);
+}
+
+ImU32 tint(ImU32 role) { return gPal.whiteGlyphs ? (gPal.text & ~IM_COL32_A_MASK) | (role & IM_COL32_A_MASK) : lit(role); }
+ImU32 tintRole(uint32_t rrggbb, float alpha) { return tint(rgb(rrggbb, alpha)); }
+
+ImU32 clipInk(ImU32 base, bool muted) {
+  const Palette& p = gPal;
+  if (p.dark) return mix(base, p.clipInk, muted ? 0.0f : p.clipInkAmount);
+  return mix(base, p.clipInk, muted ? 0.15f : p.clipInkAmount);
+}
+
+float contrastRatio(ImU32 a, ImU32 b) {
+  auto l = [](ImU32 c) {
+    auto ch = [](uint32_t v) {
+      const float s = static_cast<float>(v & 0xFF) / 255.0f;
+      return s <= 0.04045f ? s / 12.92f : std::pow((s + 0.055f) / 1.055f, 2.4f);
+    };
+    return 0.2126f * ch(c >> IM_COL32_R_SHIFT) + 0.7152f * ch(c >> IM_COL32_G_SHIFT) + 0.0722f * ch(c >> IM_COL32_B_SHIFT);
+  };
+  const float x = l(a), y = l(b);
+  return (std::max(x, y) + 0.05f) / (std::min(x, y) + 0.05f);
+}
+
+float brightnessAmount(float brightness) {
+  const float b = std::clamp(brightness, -1.0f, 1.0f);
+  if (b >= 0.0f) return 0.22f * b;  // at most ~1/5 of the way to white (unchanged)
+  // Darker: as before near 0 (0.22 per unit), then on to the pitch-black faces at -1.
+  const float t = -b;
+  return -(0.22f * t + 0.78f * t * t * t * t);
+}
+
+namespace {
+Tweaks gTweaks;
+
+// K-177: the pitch-black faces brightness -100% reaches (both modes). The steps between the
+// surfaces stay (chrome, panels, buttons, hover), hairlines and grid lines stay darker than
+// the faces they divide, as on the stock dark faces, so nothing crosses on the way down.
+struct BlackFaces {
+  uint32_t surface950 = 0x000000, surface900 = 0x060707, surface800 = 0x111315, surface700 = 0x1B1E20, surface600 = 0x262A2D;
+  uint32_t line = 0x000000, lineStrong = 0x3A4145, well = 0x121416, field = 0x000000;
+  uint32_t gridBar = 0x000000, gridBeat = 0x060708, gridStep = 0x0B0D0E, stepOff = 0x1C1F22, stepOffAlt = 0x2A1C21;
+};
+
+// Moves a colour toward white (amount > 0) or toward its pitch-black face `black` (< 0), alpha kept.
+ImU32 lighten(ImU32 c, float amount, uint32_t black) {
+  if (amount == 0.0f) return c;
+  const ImU32 target = (c & IM_COL32_A_MASK) | (amount > 0 ? (hex(0xFFFFFF) & ~IM_COL32_A_MASK) : (hex(black) & ~IM_COL32_A_MASK));
+  return mix(c, target, std::min(1.0f, std::fabs(amount)));
+}
+
+void applyTweaks(Palette& p, const Tweaks& t) {
+  auto unit = [](float v) { return std::isfinite(v) ? std::clamp(v, -1.0f, 1.0f) : 0.0f; };
+  const float b = brightnessAmount(unit(t.brightness));
+  const float hue = unit(t.hue), sat = unit(t.saturation);
+  const float k = unit(t.contrast);
+  const BlackFaces K;
+  const std::pair<ImU32*, uint32_t> faces[] = {{&p.surface950, K.surface950}, {&p.surface900, K.surface900}, {&p.surface800, K.surface800},
+                                               {&p.surface700, K.surface700}, {&p.surface600, K.surface600}, {&p.line, K.line},
+                                               {&p.lineStrong, K.lineStrong}, {&p.well, K.well},           {&p.field, K.field},
+                                               {&p.gridBar, K.gridBar},       {&p.gridBeat, K.gridBeat},   {&p.gridStep, K.gridStep},
+                                               {&p.stepOff, K.stepOff},       {&p.stepOffAlt, K.stepOffAlt}};
+  for (const auto& [c, black] : faces) *c = lighten(*c, b, black);
+  // K-104: the panels' tint: their hue turned and their colour raised or taken out (role colours,
+  // text and glyphs keep theirs).
+  if (hue != 0.0f || sat != 0.0f) {
+    const float turn = hue * 0.5f;
+    for (const auto& fc : faces) {
+      ImU32& c = *fc.first;
+      const ImVec4 v = ImGui::ColorConvertU32ToFloat4(c);
+      float h = 0, sv = 0, val = 0;
+      ImGui::ColorConvertRGBtoHSV(v.x, v.y, v.z, h, sv, val);
+      h = h + turn - std::floor(h + turn);
+      sv = sat >= 0.0f ? sv + (0.45f - sv) * sat : sv * (1.0f + sat);
+      float r = 0, g = 0, bl = 0;
+      ImGui::ColorConvertHSVtoRGB(h, std::clamp(sv, 0.0f, 1.0f), val, r, g, bl);
+      c = ImGui::ColorConvertFloat4ToU32(ImVec4(r, g, bl, v.w));
+    }
+  }
+  if (b < 0.0f) {
+    // K-177: light faces taken down far enough read as dark ones: the text, glyph and knob
+    // roles become the dark theme's once those read better, so nothing dark sits on near-black panels.
+    if (!p.dark) {
+      const Palette d = makePalette(true, Tweaks{});
+      if (contrastRatio(d.text, p.surface900) > contrastRatio(p.text, p.surface900)) {
+        p.dark = true;
+        p.text = d.text, p.textDim = d.textDim, p.textFaint = d.textFaint;
+        p.stepOn = d.stepOn, p.knobFill = d.knobFill, p.logo = d.logo;
+        p.keyWhite = d.keyWhite, p.keyBlack = d.keyBlack;
+        p.clipInk = d.clipInk, p.clipInkAmount = d.clipInkAmount;
+      }
+    }
+    // Readable on the way down: text at least 4.5:1 on the panels, dim text 3:1, faint 2:1
+    // (moved toward paper / ink only as far as needed).
+    const ImU32 strong = p.dark ? p.paper : p.ink;
+    auto keep = [&](ImU32& c, float ratio) {
+      for (int i = 0; i < 20 && contrastRatio(c, p.surface900) < ratio; ++i) c = mix(c, strong, 0.12f);
+    };
+    keep(p.text, 4.5f);
+    keep(p.textDim, 3.0f);
+    keep(p.textFaint, 2.0f);
+  }
+  // Contrast: text and lines move away from (or toward) the panel colour.
+  if (k != 0.0f) {
+    const ImU32 strong = p.dark ? p.paper : p.ink, panel = p.surface900;
+    auto push = [&](ImU32& c, float amt) { c = k > 0 ? mix(c, strong, k * amt) : mix(c, panel, -k * amt); };
+    push(p.text, 0.7f);
+    push(p.textDim, 0.55f);
+    push(p.textFaint, 0.45f);
+    push(p.lineStrong, 0.35f);
+    // Hairlines go darker on dark slate (lighter on the light variant) for more contrast.
+    const ImU32 deep = p.dark ? p.ink : p.paper;
+    p.line = k > 0 ? mix(p.line, deep, k * 0.35f) : mix(p.line, panel, -k * 0.5f);
+  }
+  if (t.accent != Tweaks::kKeep) p.accent = hex(t.accent & 0xFFFFFF);
+  if (t.hot != Tweaks::kKeep) p.hot = hex(t.hot & 0xFFFFFF);
+  if (t.led != Tweaks::kKeep) p.led = hex(t.led & 0xFFFFFF), p.meterLow = p.led;
+  if (t.playhead != Tweaks::kKeep) p.playhead = hex(t.playhead & 0xFFFFFF);
+  if (t.stepEven != Tweaks::kKeep) p.stepOff = hex(t.stepEven & 0xFFFFFF);  // K-104
+  if (t.stepOdd != Tweaks::kKeep) p.stepOffAlt = hex(t.stepOdd & 0xFFFFFF);
+  p.chrome = p.surface950;
+  // K-177: white text and glyphs, on dark faces (light faces keep their dark text: white on
+  // them would not read). Dim and faint text stay steps of the same white over the panels.
+  if (t.whiteText && p.dark) {
+    p.text = p.paper;
+    p.textDim = mix(p.paper, p.surface900, 0.30f);
+    p.textFaint = mix(p.paper, p.surface900, 0.52f);
+    p.logo = p.paper;
+    p.stepOn = mix(p.stepOn, p.paper, 0.6f);
+    p.knobFill = mix(p.knobFill, p.paper, 0.6f);
+    p.clipInkAmount = 0.62f;
+    p.whiteGlyphs = true;
+  }
+  // K-395: defensive readability invariant — text must never become unreadable against its panel.
+  const float minTextContrast = k < 0.0f ? 2.0f : 4.5f;
+  if (contrastRatio(p.text, p.surface900) < minTextContrast) {
+    const ImU32 strong = contrastRatio(p.paper, p.surface900) >= contrastRatio(p.ink, p.surface900) ? p.paper : p.ink;
+    for (int i = 0; i < 20 && contrastRatio(p.text, p.surface900) < minTextContrast; ++i) p.text = mix(p.text, strong, 0.15f);
+  }
+}
+}  // namespace
+
+const Tweaks& tweaks() { return gTweaks; }
+
+namespace {
+Palette gDarkFaces;
+}  // namespace
+
+const Palette& darkFaces() { return gPal.dark ? gPal : gDarkFaces; }
+
+void setTweaks(const Tweaks& t) {
+  gTweaks = t;
+  apply(gDark);
+}
+
+void applyWithTweaks(bool dark, const Tweaks& t) {
+  gTweaks = t;
+  apply(dark);
+}
+
+Palette makePalette(bool dark, const Tweaks& t) {
+  Palette p{};
+  p.dark = dark;
+  p.paper = hex(0xFFFFFF);
+  p.ink = hex(0x000000);
+  if (dark) {
+    // Studio slate (J-13): the reference DAW's form colour roles — slate
+    // panels (#3F484D family), dark fields (#262B2F), light-grey captions
+    // (#C9CFD3), orange lit glyphs, green LEDs — drawn by Gridline.
+    p.accent = hex(0xFF9E3D);
+    p.danger = hex(0xFF5B53);
+    p.surface950 = hex(0x262C30);
+    p.surface900 = hex(0x353D42);
+    p.surface800 = hex(0x434C51);
+    p.surface700 = hex(0x4F595E);
+    p.surface600 = hex(0x5D676C);
+    p.line = hex(0x293034);
+    p.lineStrong = hex(0x5A6368);
+    p.text = hex(0xD5DBDF);
+    p.textDim = hex(0xA2ABB0);
+    p.textFaint = hex(0x778186);
+    p.stepOff = hex(0x4A535A);
+    p.stepOffAlt = hex(0x5E4A52);
+    p.stepOn = hex(0xE3E8EB);
+    p.gridBar = hex(0x1D2225);
+    p.gridBeat = hex(0x283034);
+    p.gridStep = hex(0x2E363A);
+    p.playhead = hex(0xC6F07A);
+    p.logo = p.paper;
+    p.chrome = p.surface950;
+    p.hot = hex(0xFFB547);
+    p.led = hex(0xA8E44A);
+    p.well = hex(0x30373B);
+    p.field = hex(0x23282B);
+    p.knobFill = hex(0xCFD8DD);
+    p.keyWhite = hex(0xDCE1E4);
+    p.keyBlack = hex(0x1E2225);
+  } else {
+    // Light studio variant (J-14): the same colour roles on light slate —
+    // pale panels (#E3E8EB family) on a darker chrome, white fields, an
+    // orange lit glyph deep enough to read on light faces, green LEDs.
+    p.accent = hex(0xE07A12);
+    p.danger = hex(0xE0443C);
+    p.surface950 = hex(0xC9D1D6);
+    p.surface900 = hex(0xE0E5E8);
+    p.surface800 = hex(0xEEF1F3);
+    p.surface700 = hex(0xD5DCE0);
+    p.surface600 = hex(0xC4CDD2);
+    p.line = hex(0xB7C0C6);
+    p.lineStrong = hex(0x929DA4);
+    p.text = hex(0x1B2226);
+    p.textDim = hex(0x4C575D);
+    p.textFaint = hex(0x7B868C);
+    p.stepOff = hex(0xC8D0D5);
+    p.stepOffAlt = hex(0xDCC6CD);
+    p.stepOn = hex(0x5A666D);
+    p.gridBar = hex(0x97A2A9);
+    p.gridBeat = hex(0xB6BFC5);
+    p.gridStep = hex(0xC9D0D5);
+    p.playhead = hex(0x3E8E14);
+    p.logo = p.ink;
+    p.chrome = p.surface950;
+    p.hot = hex(0xD96A00);
+    p.led = hex(0x4CA81C);
+    p.well = hex(0xD8DEE2);
+    p.field = hex(0xFAFBFC);
+    p.knobFill = hex(0x4A555B);
+    p.keyWhite = hex(0xFFFFFF);
+    p.keyBlack = hex(0x2A3135);
+  }
+  p.clipInk = dark ? p.paper : p.ink;
+  p.clipInkAmount = dark ? 0.45f : 0.42f;
+  p.whiteGlyphs = false;
+  p.meterLow = dark ? hex(0x86D64A) : hex(0x4CA81C);
+  p.meterMid = dark ? hex(0xF2D04A) : hex(0xD9A800);
+  // K-79 roles: derived from the palette's own colours (and the user's tweaks) below.
+  constexpr ImU32 kUnset = 0;
+  p.solo = p.muteLamp = p.arm = p.loopStrip = p.monitor = p.launch = p.selection = kUnset;
+  p.meterHigh = p.danger;
+  applyTweaks(p, t);
+  if (p.solo == kUnset) p.solo = p.hot;
+  if (p.muteLamp == kUnset) p.muteLamp = p.led;
+  if (p.arm == kUnset) p.arm = p.danger;
+  if (p.loopStrip == kUnset) p.loopStrip = withAlpha(p.hot, 0.55f);
+  if (p.monitor == kUnset) p.monitor = p.hot;
+  if (p.launch == kUnset) p.launch = p.led;
+  if (p.selection == kUnset) p.selection = withAlpha(p.accent, 0.35f);
+  return p;
+}
+
+void apply(bool dark) {
+  gDark = dark;
+  gBasePal = makePalette(dark, gTweaks);
+  gDarkFaces = gBasePal.dark ? gBasePal : makePalette(true, gTweaks);
+  // K-395: if apply() runs while a temporary palette (plugin skin / Smooth faces) is pushed,
+  // update the stack's base slot so unwinding scopes always lands on the new theme rather than
+  // restoring the previous theme's palette.
+  if (gPalStack.empty())
+    gPal = gBasePal;
+  else
+    gPalStack[0] = gBasePal;
+  ++gThemeGen;
+  applyImGuiStyle();
+}
+
+void applyImGuiStyle() {
+  if (!ImGui::GetCurrentContext()) return;
+  const Palette& p = gBasePal;
+  const bool dark = p.dark;  // K-177: light faces taken down to near black are styled as dark ones
+
+  ImGuiStyle& s = ImGui::GetStyle();
+  s.WindowPadding = ImVec2(kS2, kS2);
+  s.FramePadding = ImVec2(kS2, (kControlH - kFontBody) * 0.5f);  // 24 px controls
+  s.ItemSpacing = ImVec2(kS2, 6);  // 6 px rows: the one off-scale value, keeps lists and editors dense
+  s.ItemInnerSpacing = ImVec2(kS2, kS1);
+  s.CellPadding = ImVec2(kS2, kS1);
+  s.IndentSpacing = kS4;
+  s.ScrollbarSize = 10;
+  s.ScrollbarRounding = 10;
+  s.ScrollbarPadding = 2;
+  s.GrabMinSize = 12;
+  s.GrabRounding = kRadiusSm;
+  s.WindowBorderSize = 1;
+  s.ChildBorderSize = 1;
+  s.PopupBorderSize = 1;
+  s.FrameBorderSize = 1;  // fields, checkboxes and sliders read as controls on every surface
+  s.TabBorderSize = 0;
+  s.TabBarBorderSize = 1;
+  s.TabBarOverlineSize = 2;
+  s.WindowRounding = kRadiusLg;
+  s.ChildRounding = kRadiusLg;
+  s.FrameRounding = kRadius;
+  s.PopupRounding = kRadiusLg;
+  s.TabRounding = kRadius;
+  s.WindowMinSize = ImVec2(160, 96);
+  s.WindowTitleAlign = ImVec2(0.0f, 0.5f);
+  s.WindowMenuButtonPosition = ImGuiDir_None;  // no docking triangle in tab bars
+  s.DockingNodeHasCloseButton = false;         // one close button per tab, not per node
+  s.TabCloseButtonMinWidthSelected = 0.0f;     // close buttons appear on hover
+  s.TabCloseButtonMinWidthUnselected = 0.0f;
+  s.DockingSeparatorSize = kS1;                // panels read as cards on the chrome
+  s.SeparatorTextBorderSize = 1;
+  s.SeparatorTextPadding = ImVec2(0, kS1);
+  s.SelectableTextAlign = ImVec2(0.0f, 0.5f);
+  s.HoverDelayShort = 0.25f;
+  s.HoverDelayNormal = 0.6f;
+  s.HoverStationaryDelay = 0.2f;
+
+  ImVec4* c = s.Colors;
+  auto V = [](ImU32 x) { return vec(x); };
+  ImVec4 acc = V(p.accent);
+  c[ImGuiCol_Text] = V(p.text);
+  c[ImGuiCol_TextDisabled] = V(p.textFaint);
+  c[ImGuiCol_WindowBg] = V(p.surface900);
+  c[ImGuiCol_ChildBg] = V(withAlpha(p.surface900, 0));
+  // Menus, combos and tooltips: a panel one step off the window slate with a
+  // dark (light theme: strong) outline, so popups read above any surface.
+  c[ImGuiCol_PopupBg] = V(popupBg(p));
+  c[ImGuiCol_Border] = V(dark ? p.line : p.lineStrong);  // dark hairlines on slate, visible on light fields
+  c[ImGuiCol_BorderShadow] = ImVec4(0, 0, 0, 0);
+  c[ImGuiCol_FrameBg] = V(p.field);
+  c[ImGuiCol_FrameBgHovered] = V(dark ? mix(p.field, p.surface700, 0.35f) : p.surface700);
+  c[ImGuiCol_FrameBgActive] = V(dark ? mix(p.field, p.surface700, 0.55f) : p.surface600);
+  c[ImGuiCol_TitleBg] = V(p.chrome);
+  c[ImGuiCol_TitleBgActive] = V(mix(p.chrome, p.surface900, 0.45f));  // focused floating window: lifted caption
+  c[ImGuiCol_TitleBgCollapsed] = V(p.chrome);
+  c[ImGuiCol_MenuBarBg] = V(p.chrome);
+  c[ImGuiCol_ScrollbarBg] = V(withAlpha(p.ink, dark ? 0.14f : 0.05f));  // slim groove, like the studio scroll bars
+  c[ImGuiCol_ScrollbarGrab] = V(p.lineStrong);
+  c[ImGuiCol_ScrollbarGrabHovered] = V(mix(p.lineStrong, p.text, 0.25f));
+  c[ImGuiCol_ScrollbarGrabActive] = V(mix(p.lineStrong, p.text, 0.45f));
+  c[ImGuiCol_CheckMark] = V(p.hot);
+  c[ImGuiCol_CheckboxSelectedBg] = V(mix(p.field, p.hot, dark ? 0.10f : 0.08f));
+  c[ImGuiCol_TreeLines] = V(p.lineStrong);
+  c[ImGuiCol_UnsavedMarker] = V(p.hot);
+  c[ImGuiCol_SliderGrab] = V(p.knobFill);
+  c[ImGuiCol_SliderGrabActive] = V(p.hot);
+  c[ImGuiCol_Button] = V(p.surface800);
+  c[ImGuiCol_ButtonHovered] = V(p.surface700);
+  c[ImGuiCol_ButtonActive] = V(p.surface600);
+  c[ImGuiCol_Header] = V(p.surface700);
+  c[ImGuiCol_HeaderHovered] = V(dark ? mix(p.surface700, p.surface600, 0.5f) : p.surface700);  // menu / list hover bar
+  c[ImGuiCol_HeaderActive] = V(p.surface600);
+  c[ImGuiCol_Separator] = V(p.line);
+  c[ImGuiCol_SeparatorHovered] = acc;
+  c[ImGuiCol_SeparatorActive] = acc;
+  c[ImGuiCol_ResizeGrip] = ImVec4(0, 0, 0, 0);
+  c[ImGuiCol_ResizeGripHovered] = V(withAlpha(p.accent, 0.6f));
+  c[ImGuiCol_ResizeGripActive] = acc;
+  c[ImGuiCol_InputTextCursor] = acc;
+  c[ImGuiCol_Tab] = V(p.chrome);
+  c[ImGuiCol_TabHovered] = V(p.surface800);
+  c[ImGuiCol_TabSelected] = V(p.surface900);
+  c[ImGuiCol_TabSelectedOverline] = acc;
+  c[ImGuiCol_TabDimmed] = V(p.chrome);
+  c[ImGuiCol_TabDimmedSelected] = V(p.surface900);
+  c[ImGuiCol_TabDimmedSelectedOverline] = V(withAlpha(p.text, 0));
+  c[ImGuiCol_DockingPreview] = V(withAlpha(p.accent, 0.45f));
+  c[ImGuiCol_DockingEmptyBg] = V(p.chrome);
+  c[ImGuiCol_PlotLines] = V(p.text);
+  c[ImGuiCol_PlotHistogram] = V(p.text);
+  c[ImGuiCol_TableHeaderBg] = V(p.surface800);
+  c[ImGuiCol_TableBorderStrong] = V(p.lineStrong);
+  c[ImGuiCol_TableBorderLight] = V(p.line);
+  c[ImGuiCol_TableRowBg] = ImVec4(0, 0, 0, 0);
+  c[ImGuiCol_TableRowBgAlt] = V(withAlpha(p.text, 0.03f));
+  c[ImGuiCol_TextSelectedBg] = V(withAlpha(p.accent, 0.45f));
+  c[ImGuiCol_DragDropTarget] = acc;
+  c[ImGuiCol_NavCursor] = acc;
+  c[ImGuiCol_NavWindowingHighlight] = acc;
+  c[ImGuiCol_ModalWindowDimBg] = ImVec4(0, 0, 0, dark ? 0.6f : 0.3f);
+}
+
+// ------------------------------------------------------------- dev notes ----
+
+namespace {
+struct DevNote {
+  const char* name = nullptr;
+  ImU32 col = 0;
+};
+DevNote gNotes[24];
+}  // namespace
+
+void devNote(const char* element, ImU32 c) {
+  for (DevNote& n : gNotes) {
+    if (!n.name) {
+      n.name = element, n.col = c;
+      return;
+    }
+    if (n.name == element || std::strcmp(n.name, element) == 0) {
+      n.col = c;
+      return;
+    }
+  }
+}
+
+ImU32 devUsed(const char* element) {
+  for (const DevNote& n : gNotes)
+    if (n.name && std::strcmp(n.name, element) == 0) return n.col;
+  return 0;
+}
+
+void devDump(char* out, int outSize) {
+  if (outSize <= 0) return;
+  out[0] = 0;
+  int at = 0;
+  auto put = [&](const char* k, ImU32 c) {
+    if (at >= outSize - 1) return;
+    const int n = std::snprintf(out + at, static_cast<size_t>(outSize - at), "%s%s=#%02X%02X%02X", at ? " " : "", k, (c >> IM_COL32_R_SHIFT) & 0xFF,
+                                (c >> IM_COL32_G_SHIFT) & 0xFF, (c >> IM_COL32_B_SHIFT) & 0xFF);
+    if (n > 0) at = std::min(outSize - 1, at + n);
+  };
+  const Palette& p = gPal;
+  put("chrome", p.chrome), put("surface950", p.surface950), put("surface900", p.surface900), put("surface800", p.surface800);
+  put("surface700", p.surface700), put("field", p.field), put("well", p.well), put("line", p.line), put("text", p.text);
+  put("textDim", p.textDim), put("textFaint", p.textFaint), put("hot", p.hot), put("accent", p.accent);
+  for (const DevNote& n : gNotes)
+    if (n.name) {
+      char k[48];
+      std::snprintf(k, sizeof k, "used.%s", n.name);
+      put(k, n.col);
+    }
+}
+
+// ------------------------------------------------------------------ logo ----
+
+void setMarkTextureProvider(MarkTextureFn fn) { gMarkTex = fn; }
+
+void drawMark(ImDrawList* dl, ImVec2 pos, float size, ImU32 fg, ImU32 bg, float opacity) {
+  ImU32 f = withAlpha(fg, opacity);
+  if (gMarkTex) {  // true holes: whatever is behind shows through; pixel-exact raster
+    float sc = std::max(0.5f, ImGui::GetIO().DisplayFramebufferScale.x);
+    int px = static_cast<int>(std::lround(size * sc));
+    ImTextureID tex = px >= 8 ? gMarkTex(px) : ImTextureID_Invalid;
+    if (tex != ImTextureID_Invalid) {
+      pos = ImVec2(std::round(pos.x * sc) / sc, std::round(pos.y * sc) / sc);
+      float s2 = static_cast<float>(px) / sc;
+      dl->AddImage(ImTextureRef(tex), pos, ImVec2(pos.x + s2, pos.y + s2), ImVec2(0, 0), ImVec2(1, 1), f);
+      return;
+    }
+  }
+  const float u = size / 120.0f;
+  dl->AddRectFilled(pos, ImVec2(pos.x + size, pos.y + size), f, 28.0f * u);
+  // Cut-outs: four 10u bars centred at 40u and 80u, inset 24u (guide §05).
+  ImU32 b = withAlpha(bg, 1.0f);
+  auto bar = [&](float x0, float y0, float x1, float y1) {
+    dl->AddRectFilled(ImVec2(pos.x + x0 * u, pos.y + y0 * u), ImVec2(pos.x + x1 * u, pos.y + y1 * u), b);
+  };
+  for (float c : {40.0f, 80.0f}) {
+    bar(c - 5, 24, c + 5, 96);
+    bar(24, c - 5, 96, c + 5);
+  }
+}
+
+// Master lockup SVG: viewBox 520 x 120, mark 120u, wordmark at x = 148u,
+// baseline 92u, Inter Bold 104u, letter-spacing -3u.
+namespace {
+constexpr float kWordX = 148.0f / 120.0f, kWordBase = 92.0f / 120.0f, kWordSize = 104.0f / 120.0f,
+                kWordTrack = -3.0f / 120.0f;
+const char* kWord = "gridline";
+
+float wordWidth(ImFont* font, float fs, float track) {
+  if (!font) return fs * 3.6f;
+  ImFontBaked* fb = font->GetFontBaked(fs);
+  float w = 0;
+  for (const char* c = kWord; *c; ++c) w += fb->GetCharAdvance(static_cast<ImWchar>(*c)) + (c[1] ? track : 0.0f);
+  return w;
+}
+}  // namespace
+
+float lockupWidth(float height, ImFont* font) {
+  return height * kWordX + wordWidth(font, height * kWordSize, height * kWordTrack);
+}
+
+float drawLockup(ImDrawList* dl, ImVec2 pos, float height, ImU32 fg, ImU32 bg, ImFont* font, float opacity) {
+  drawMark(dl, pos, height, fg, bg, opacity);
+  const float fs = height * kWordSize, track = height * kWordTrack;
+  float x = pos.x + height * kWordX;
+  if (!font) {
+    dl->AddText(ImVec2(x, pos.y), withAlpha(fg, opacity), kWord);
+    return lockupWidth(height, font);
+  }
+  ImFontBaked* fb = font->GetFontBaked(fs);
+  float top = pos.y + height * kWordBase - fb->Ascent;
+  for (const char* c = kWord; *c; ++c) {
+    char one[2] = {*c, 0};
+    dl->AddText(font, fs, ImVec2(x, top), withAlpha(fg, opacity), one);
+    x += fb->GetCharAdvance(static_cast<ImWchar>(*c)) + track;
+  }
+  return lockupWidth(height, font);
+}
+
+// ------------------------------------------------------------------ text ----
+
+namespace {
+std::string fitImpl(ImFont* font, float size, const char* text, float maxW) {
+  auto width = [&](const char* b, const char* e) { return font->CalcTextSizeA(size, 1e9f, 0, b, e).x; };
+  const char* end = text + std::strlen(text);
+  if (width(text, end) <= maxW) return text;
+  const char* ell = "\xE2\x80\xA6";  // …
+  float ew = width(ell, ell + 3);
+  if (maxW <= ew) return "";
+  // Binary search the longest prefix (on UTF-8 boundaries) that fits with the ellipsis.
+  size_t lo = 0, hi = static_cast<size_t>(end - text);
+  while (lo < hi) {
+    size_t mid = (lo + hi + 1) / 2;
+    while (mid > 0 && (static_cast<unsigned char>(text[mid]) & 0xC0) == 0x80) --mid;
+    if (mid <= lo) {
+      hi = lo;
+      break;
+    }
+    if (width(text, text + mid) + ew <= maxW)
+      lo = mid;
+    else
+      hi = mid - 1;
+  }
+  while (lo > 0 && (static_cast<unsigned char>(text[lo]) & 0xC0) == 0x80) --lo;
+  std::string out(text, lo);
+  while (!out.empty() && out.back() == ' ') out.pop_back();
+  return out + ell;
+}
+}  // namespace
+
+void textEllipsis(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, float maxW, ImU32 col, const char* text) {
+  if (!font) font = ImGui::GetFont();
+  if (size <= 0) size = ImGui::GetFontSize();
+  std::string s = fitImpl(font, size, text, maxW);
+  if (!s.empty()) dl->AddText(font, size, pos, col, s.c_str());
+}
+
+float textTop(ImFont* font, float size, float top, float h) {
+  if (!font) font = ImGui::GetFont();
+  if (size <= 0) size = ImGui::GetFontSize();
+  ImFontBaked* b = font->GetFontBaked(size);
+  const ImFontGlyph* cap = b ? b->FindGlyph('H') : nullptr;
+  if (!b || !cap) return std::round(top + (h - size) * 0.5f);
+  const float capTop = cap->Y0, base = cap->Y1;  // from the line's top
+  return std::round(top + h * 0.5f - (capTop + base) * 0.5f);
+}
+
+void inkX(ImFont* font, float size, const char* text, float* x0, float* x1) {
+  if (!font) font = ImGui::GetFont();
+  if (size <= 0) size = ImGui::GetFontSize();
+  ImFontBaked* b = font->GetFontBaked(size);
+  float pen = 0, lo = 1e9f, hi = -1e9f;
+  for (const char* s = text; s && *s;) {
+    unsigned int c = 0;
+    s += ImTextCharFromUtf8(&c, s, nullptr);
+    if (c == 0) break;
+    const ImFontGlyph* g = b ? b->FindGlyph(static_cast<ImWchar>(c)) : nullptr;
+    if (!g) continue;
+    if (g->Visible) lo = std::min(lo, pen + g->X0), hi = std::max(hi, pen + g->X1);
+    pen += g->AdvanceX;
+  }
+  if (lo > hi) lo = 0, hi = pen;
+  *x0 = lo, *x1 = hi;
+}
+
+void centreText(ImDrawList* dl, ImFont* font, float size, ImVec2 a, ImVec2 b, ImU32 col, const char* text) {
+  if (!font) font = ImGui::GetFont();
+  if (size <= 0) size = ImGui::GetFontSize();
+  const std::string s = fitImpl(font, size, text, b.x - a.x - 2);
+  if (s.empty()) return;
+  float x0 = 0, x1 = 0;
+  inkX(font, size, s.c_str(), &x0, &x1);
+  const float x = std::round((a.x + b.x) * 0.5f - (x0 + x1) * 0.5f);
+  dl->AddText(font, size, ImVec2(x, textTop(font, size, a.y, b.y - a.y)), col, s.c_str());
+}
+
+namespace {
+// Middle ellipsis: the start and the end stay (a path keeps its root and its
+// last folders / file name), the middle gives way.
+std::string fitMiddleImpl(ImFont* font, float size, const char* text, float maxW) {
+  auto width = [&](const char* b, const char* e) { return font->CalcTextSizeA(size, 1e9f, 0, b, e).x; };
+  const size_t len = std::strlen(text);
+  const char* end = text + len;
+  if (width(text, end) <= maxW) return text;
+  const char* ell = "\xE2\x80\xA6";  // …
+  const float ew = width(ell, ell + 3);
+  if (maxW <= ew) return "";
+  auto back = [&](size_t i) {  // to a UTF-8 boundary at or before i
+    while (i > 0 && i < len && (static_cast<unsigned char>(text[i]) & 0xC0) == 0x80) --i;
+    return i;
+  };
+  // kept characters: 40% from the start, 60% from the end (the end names the thing)
+  auto fits = [&](size_t n, std::string* out) {
+    const size_t head = back(n * 2 / 5), tail = back(len - (n - n * 2 / 5));
+    if (width(text, text + head) + ew + width(text + tail, end) > maxW) return false;
+    if (out) *out = std::string(text, head) + ell + std::string(text + tail, end);
+    return true;
+  };
+  size_t lo = 0, hi = len;
+  while (lo < hi) {
+    const size_t mid = (lo + hi + 1) / 2;
+    if (fits(mid, nullptr)) lo = mid;
+    else hi = mid - 1;
+  }
+  std::string out = ell;
+  fits(lo, &out);
+  return out;
+}
+}  // namespace
+
+const char* fitTextMiddle(const char* text, float maxW) {
+  static std::string buf[4];
+  static int slot = 0;
+  slot = (slot + 1) & 3;
+  buf[slot] = fitMiddleImpl(ImGui::GetFont(), ImGui::GetFontSize(), text, maxW);
+  return buf[slot].c_str();
+}
+
+const char* fitText(const char* text, float maxW) {
+  static std::string buf[4];
+  static int slot = 0;
+  slot = (slot + 1) & 3;
+  buf[slot] = fitImpl(ImGui::GetFont(), ImGui::GetFontSize(), text, maxW);
+  return buf[slot].c_str();
+}
+
+}  // namespace gl::theme

@@ -1,0 +1,29 @@
+[package]
+name = "os-facet"
+version = "0.4.6"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+doctest = false
+
+[features]
+default = ["editor"]
+# The editor (the player page: the upright fingerboard and its controls, os-ui).
+editor = ["os-plugkit/gui"]
+# Linked into the host as a built-in plugin (no exported CLAP entry points).
+linked = []
+# Drawn into the host's own window (the rack card); DS Studio sets this for every linked plugin.
+embed = ["os-plugkit/embed"]
+
+[dependencies]
+nih_plug = { path = "../../vendor/nih-plug" }
+os-plugkit = { path = "../../vendor/lemon-studio/os-plugkit" }
+os-ui = { path = "../../vendor/lemon-studio/os-ui" }
+
+[build-dependencies]
+cc = "1.7"
+
+[lints.rust]
+unknown_lints = "allow"

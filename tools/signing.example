@@ -1,0 +1,9 @@
+# 复制为 tools/signing.env（不提交）或设成同名环境变量后再打包。
+# DS Studio Mobile 发布签名的密钥文件、别名与口令。
+DSSTUDIO_KEYSTORE=/path/to/release.jks
+DSSTUDIO_KEYSTORE_PASSWORD=change-me
+DSSTUDIO_KEY_ALIAS=release
+DSSTUDIO_KEY_PASSWORD=change-me
+# 可选：打包输出目录、AAP 宿主库目录（默认 ./aap-libs）。
+# DSSTUDIO_OUT_DIR=/sdcard/Download/DSH-Go
+# DSSTUDIO_AAP_LIBS=/path/to/aap-libs

@@ -1,0 +1,26 @@
+[package]
+name = "ds-autotune"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+doctest = false
+
+[features]
+default = ["editor"]
+editor = ["os-plugkit/gui", "ds-kit/editor"]
+linked = []
+embed = ["ds-kit/embed"]
+
+[dependencies]
+nih_plug = { path = "../../vendor/nih-plug" }
+ds-kit = { path = "../ds-kit" }
+ds-dsp = { path = "../ds-dsp" }
+os-engine = { path = "../../vendor/lemon-studio/os-engine" }
+os-plugkit = { path = "../../vendor/lemon-studio/os-plugkit" }
+os-ui = { path = "../../vendor/lemon-studio/os-ui" }
+
+[lints.rust]
+unknown_lints = "allow"

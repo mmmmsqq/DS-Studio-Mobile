@@ -1,0 +1,39 @@
+Copy value
+Paste value
+Copy note reference
+Set to >
+--------------------------------
+Create automation clip
+Create automation clip in pattern "Beat"
+Edit automation clip >
+Edit events
+Start the song at this value
+Record automation
+--------------------------------
+Modulate >
+--------------------------------
+Link to controller…
+Multilink to controllers
+==== tree ====
+Copy value
+Paste value
+Copy note reference
+Set to >
+Set to > Minimum
+Set to > Centre
+Set to > Maximum
+Create automation clip
+Create automation clip in pattern "Beat"
+Edit automation clip >
+Edit events
+Start the song at this value
+Record automation
+Modulate >
+Modulate > LFO >
+Modulate > Chaos >
+Modulate > Random >
+Modulate > Macro >
+Modulate > Controller plugin >
+Modulate > Open the LFO board
+Link to controller…
+Multilink to controllers
