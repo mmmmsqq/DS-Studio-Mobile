@@ -183,7 +183,9 @@ fn sections() -> Vec<(Option<&'static str>, Vec<Entry>)> {
     // the DS Studio folder (`Entry::DsStudio`), each under its function section; the outer list keeps LEMON STUDIO's
     // plugins only.
     let (_, lemon): (Vec<_>, Vec<_>) = lemon.into_iter().partition(|e| {
-        e.name.starts_with("DS ") || crate::plugins::builtin::open_source(e.uid)
+        e.name.starts_with("DS ")
+            || crate::plugins::builtin::open_source(e.uid)
+            || crate::plugins::builtin::open_source_named(e.name)
     });
     let lemon = (
         Some("LEMON STUDIO"),
@@ -416,7 +418,10 @@ fn aap_entries() -> Vec<Entry> {
 /// in `crate::plugins::builtin::open_source`), a flat list.
 fn open_source_entries() -> Vec<Entry> {
     let mut out: Vec<Entry> = (crate::plugins::builtin::all().iter())
-        .filter(|p| crate::plugins::builtin::open_source(p.uid))
+        .filter(|p| {
+            crate::plugins::builtin::open_source(p.uid)
+                || crate::plugins::builtin::open_source_named(p.name)
+        })
         .map(|plugin| {
             Entry::Plugin(PluginEntry {
                 uid: plugin.uid,
@@ -432,7 +437,10 @@ fn open_source_entries() -> Vec<Entry> {
 
 /// Whether the app has any open-source plugin built in: then the Open-Source Plugins folder is listed.
 fn has_open_source() -> bool {
-    (crate::plugins::builtin::all().iter()).any(|p| crate::plugins::builtin::open_source(p.uid))
+    (crate::plugins::builtin::all().iter()).any(|p| {
+        crate::plugins::builtin::open_source(p.uid)
+            || crate::plugins::builtin::open_source_named(p.name)
+    })
 }
 
 /// Whether the app has DS Studio plugins (the built-in DS ones, or installed DS Studio CLAP plugins): then the

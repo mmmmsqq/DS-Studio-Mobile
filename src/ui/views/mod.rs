@@ -179,8 +179,7 @@ pub enum Overlay {
     ReplaceSamplePicker(ClipKey),
     /// The project versions window (#69): PROJECT `View project versions`, or the Save dialog's `Save project version`.
     Versions,
-    /// The About section's licence document ([`licence::Doc`]): `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` or
-    /// `TRADEMARKS.md`.
+    /// The About section's licence document ([`licence::Doc`]): `LICENSE.txt` or `THIRD_PARTY_NOTICES.md`.
     Licence(licence::Doc),
     /// The "new version found" dialog: the update check found a newer release.
     UpdateFound,

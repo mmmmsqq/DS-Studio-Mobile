@@ -364,10 +364,6 @@ impl UpdatesTab {
                 "Third-party notices: THIRD_PARTY_NOTICES.md",
                 crate::ui::views::licence::Doc::Notices,
             ),
-            (
-                "Trademark notice: TRADEMARKS.md",
-                crate::ui::views::licence::Doc::Trademarks,
-            ),
         ] {
             let galley = (ui.painter()).layout(label.to_owned(), about_font.clone(), text, area.width());
             let at = band(galley.size().y);

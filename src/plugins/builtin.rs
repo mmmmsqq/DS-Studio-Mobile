@@ -86,9 +86,20 @@ const ENTRIES: &[*const c_void] = &lemon_plugins![
 /// its crate in the list above, its dependency line in Cargo.toml and its uid here.
 const OPEN_SOURCE: &[&str] = &["clap:org.wtdusk.facet"];
 
-/// Whether the built-in plugin `uid` is one of those in [`OPEN_SOURCE`].
+/// Whether the built-in plugin `uid` is one of those in [`OPEN_SOURCE`]: its `format:id` exactly, or the same CLAP id
+/// under any format (a descriptor's format label may differ; the id is the plugin's identity).
 pub fn open_source(uid: &str) -> bool {
     OPEN_SOURCE.contains(&uid)
+        || OPEN_SOURCE.iter().any(|u| {
+            u.strip_prefix("clap:")
+                .is_some_and(|id| uid == id || uid.ends_with(&format!(":{id}")))
+        })
+}
+
+/// The same, looked up by the plugin's own display name: a fallback for a descriptor whose identity differs from its
+/// saved uid, so an open-source port is not lost to the LEMON STUDIO list (or its folder hidden).
+pub fn open_source_named(name: &str) -> bool {
+    name == "Facet"
 }
 
 /// Each one's VST3 copy's class id, by CLAP id: upstream's `Vst3Plugin::VST3_CLASS_ID` (`plugins/*/src/lib.rs`), which

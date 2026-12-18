@@ -183,7 +183,7 @@ pub enum MainMenuAction {
     SendToPlaylist(Vec<std::path::PathBuf>),
     /// PROJECT Performance `Clear`: the app's counters start from zero (#124).
     ClearPerformance,
-    /// UPDATES About: show this licence document (`LICENSE.txt`, `THIRD_PARTY_NOTICES.md` or `TRADEMARKS.md`).
+    /// UPDATES About: show this licence document (`LICENSE.txt` or `THIRD_PARTY_NOTICES.md`).
     AboutDoc(crate::ui::views::licence::Doc),
 }
 

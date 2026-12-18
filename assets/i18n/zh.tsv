@@ -799,7 +799,6 @@ Source code	源代码
 Source for this version:	获取本版本源代码：
 Full licence: LICENSE.txt	完整许可证：LICENSE.txt
 Third-party notices: THIRD_PARTY_NOTICES.md	第三方声明：THIRD_PARTY_NOTICES.md
-Trademark notice: TRADEMARKS.md	商标声明：TRADEMARKS.md
 Upstream projects	上游项目
 - Honeydew (GPL-3.0-or-later): the engine, interface and project formats	- Honeydew（GPL-3.0-or-later）：引擎、界面与工程格式的基础；
 - Lemon Studio (GPL-3.0-or-later): plugins and audio technology	- Lemon Studio（GPL-3.0-or-later）：插件与音频技术；
@@ -812,7 +811,7 @@ Upstream projects	上游项目
 Icons and trademarks	图标与商标
 The app icon is derived from “Melon” by afitrose (Free for commercial use WITH ATTRIBUTION).	应用图标改编自 afitrose 的 “Melon”（Free for commercial use WITH ATTRIBUTION）。
 Other product names and trademarks belong to their respective owners.	其他产品名称和商标归其各自所有者所有。
-Website	项目主页
+Website	网站
 For bug reports, please send how the bug is triggered and what kind of bug it is to:	若需BUG反馈，请将BUG的触发方式和具体为什么类型的BUG反馈至以下邮箱：
 You can also join the group chat for a quick report:	也可加入群聊快捷反馈：
 This is currently a beta version and may contain some bugs. Thank you for your patience.	目前为beta版本，可能会带有部分BUG，感谢您的负重前行

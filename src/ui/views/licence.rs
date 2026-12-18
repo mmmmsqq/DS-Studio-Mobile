@@ -1,4 +1,4 @@
-//! The About section's licence pages: `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` and `TRADEMARKS.md`, the repository's
+//! The About section's licence pages: `LICENSE.txt` and `THIRD_PARTY_NOTICES.md`, the repository's
 //! files built into the app. Each opens in a floating dialog like What's New's: the file's name at the top, a
 //! divider, then its text (one wrapped paragraph per non-empty line; `#` headings are dropped), scrollable with the
 //! wheel or a drag, and a `Close` button at the end. `Close`, Escape or a tap outside closes it.
@@ -17,7 +17,6 @@ use crate::ui::widgets::pressed;
 pub enum Doc {
     Licence,
     Notices,
-    Trademarks,
 }
 
 impl Doc {
@@ -26,7 +25,6 @@ impl Doc {
         match self {
             Self::Licence => "LICENSE.txt",
             Self::Notices => "THIRD_PARTY_NOTICES.md",
-            Self::Trademarks => "TRADEMARKS.md",
         }
     }
 
@@ -35,7 +33,6 @@ impl Doc {
         match self {
             Self::Licence => include_str!("../../../LICENSE.txt"),
             Self::Notices => include_str!("../../../THIRD_PARTY_NOTICES.md"),
-            Self::Trademarks => include_str!("../../../TRADEMARKS.md"),
         }
     }
 }
